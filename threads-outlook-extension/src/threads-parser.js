@@ -1,7 +1,10 @@
 (() => {
   'use strict';
 
-  const WEEKDAYS_ZH = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+  // Display text goes through tr(). Chinese patterns that recognise Threads' own
+  // UI (regexes below) must stay as they are: Threads follows the account language.
+  const I18N = window.TO_I18N;
+  const tr = (key, vars) => I18N.t(key, vars);
   const AVATAR_COLORS = [
     '#1b4d7a', '#2b579a', '#1c5d58', '#5c3c6b',
     '#7a3b2e', '#365838', '#4a4e69', '#1e6091'
@@ -38,8 +41,8 @@
     if (!date || Number.isNaN(date.getTime())) {
       return {
         bucket: '今天',
-        timeLabel: '剛剛',
-        fullTimeLabel: '今天'
+        timeLabel: tr('剛剛'),
+        fullTimeLabel: tr('今天')
       };
     }
 
@@ -48,18 +51,12 @@
     const startOfYesterday = new Date(startOfToday.getTime() - 86400000);
     const startOfWeek = new Date(startOfToday.getTime() - 6 * 86400000);
 
-    const hours = date.getHours();
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const period = hours < 12 ? '上午' : '下午';
-    const hour12 = String(hours % 12 || 12).padStart(2, '0');
-    const hm = `${period} ${hour12}:${minutes}`;
-    const wd = WEEKDAYS_ZH[date.getDay()];
-    const yyyy = date.getFullYear();
-    const mm = String(date.getMonth() + 1).padStart(2, '0');
-    const dd = String(date.getDate()).padStart(2, '0');
+    const hm = I18N.clock(date);
+    const wd = I18N.weekday(date);
+    const ymd = I18N.ymd(date);
 
     let bucket = '更早';
-    let timeLabel = `${yyyy}/${mm}/${dd}`;
+    let timeLabel = ymd;
 
     if (date >= startOfToday) {
       bucket = '今天';
@@ -75,7 +72,7 @@
     return {
       bucket,
       timeLabel,
-      fullTimeLabel: `${wd} ${yyyy}/${mm}/${dd} ${hm}`
+      fullTimeLabel: `${wd} ${ymd} ${hm}`
     };
   }
 
@@ -573,18 +570,18 @@
     // Build Outlook-style subject & preview
     const textLines = bodyText.split('\n').map((s) => s.trim()).filter(Boolean);
     let subjectBase = textLines[0] || '';
-    if (!subjectBase && topicTag) subjectBase = `${topicTag} 討論通知`;
-    if (!subjectBase && media.videos.length > 0) subjectBase = `傳送了 ${media.videos.length} 段影片附件`;
-    if (!subjectBase && media.images.length > 0) subjectBase = `傳送了 ${media.images.length} 張圖片附件`;
-    if (!subjectBase && quotedPost) subjectBase = `轉寄：${quotedPost.author} 的訊息`;
-    if (!subjectBase) subjectBase = `來自 ${author} 的新訊息`;
+    if (!subjectBase && topicTag) subjectBase = tr('{topic} 討論通知', { topic: topicTag });
+    if (!subjectBase && media.videos.length > 0) subjectBase = tr('傳送了 {n} 段影片附件', { n: media.videos.length });
+    if (!subjectBase && media.images.length > 0) subjectBase = tr('傳送了 {n} 張圖片附件', { n: media.images.length });
+    if (!subjectBase && quotedPost) subjectBase = tr('轉寄：{name} 的訊息', { name: quotedPost.author });
+    if (!subjectBase) subjectBase = tr('來自 {name} 的新訊息', { name: author });
 
     const cleanSubject = subjectBase.length > 68 ? `${subjectBase.slice(0, 68)}…` : subjectBase;
     const previewText =
       textLines.slice(1).join(' ') ||
       bodyText ||
       (quotedPost ? `Re: ${quotedPost.author}: ${quotedPost.bodyText}` : '') ||
-      (media.images.length || media.videos.length ? '（此郵件包含多媒體附件）' : '點擊以檢視完整內容');
+      (media.images.length || media.videos.length ? tr('（此郵件包含多媒體附件）') : tr('點擊以檢視完整內容'));
 
     if (!isNested) {
       liveNodeMap.set(postId, container);
@@ -603,8 +600,8 @@
       timestamp: dateObj ? dateObj.getTime() : Date.now(),
       rawRelTime,
       bucket,
-      timeLabel: dateObj ? timeLabel : (rawRelTime || '剛剛'),
-      fullTimeLabel: dateObj ? fullTimeLabel : (rawRelTime || '今天'),
+      timeLabel: dateObj ? timeLabel : (rawRelTime || tr('剛剛')),
+      fullTimeLabel: dateObj ? fullTimeLabel : (rawRelTime || tr('今天')),
       subjectBase: cleanSubject,
       preview: previewText.slice(0, 120),
       bodyText,
@@ -966,7 +963,7 @@
       const href = el.getAttribute('href') || el.querySelector('a[href*="/messages/"], a[href*="/direct/t/"]')?.getAttribute('href') || '';
       const idMatch = href.match(/\/(?:messages\/t|messages|direct\/t)\/([^/?#]+)/);
       const lines = textLinesOf(el).filter((l) => l !== '·' && l !== '•');
-      const name = lines[0] || `聯絡人 ${idx + 1}`;
+      const name = lines[0] || tr('聯絡人 {n}', { n: idx + 1 });
       if (DM_UI_NOISE_RE.test(name)) return;
 
       const id = idMatch?.[1] || `dm-${idx}-${name.slice(0, 24).replace(/\W+/g, '')}`;
@@ -981,7 +978,7 @@
         }
         return true;
       });
-      const preview = rest.join(' · ') || '點擊檢視私訊內容';
+      const preview = rest.join(' · ') || tr('點擊檢視私訊內容');
       const avatarUrl = el.querySelector('img')?.src || '';
       const aria = (el.getAttribute('aria-label') || '').toLowerCase();
       const firstTextEl = el.querySelector('span, div');
@@ -1126,7 +1123,7 @@
         card.querySelectorAll('video').forEach((v) => {
           if (v.poster && !seenImgSrcs.has(v.poster)) {
             seenImgSrcs.add(v.poster);
-            cardImgs.push({ src: v.poster, alt: '影片縮圖' });
+            cardImgs.push({ src: v.poster, alt: tr('影片縮圖') });
           }
         });
         if (!url && !bodyLines.length && !cardImgs.length) return;
