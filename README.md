@@ -115,3 +115,7 @@ git push -u origin HEAD   # 開 PR，合併後 Release workflow 會自動建立 
 ```
 
 第一次使用 Pages 前，要先到 repo 的 Settings → Pages，把 Source 設成「GitHub Actions」。
+
+## 授權
+
+本專案採用 [MIT 授權條款](LICENSE)。

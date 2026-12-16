@@ -99,6 +99,7 @@ export function buildUserscript(manifest, slug) {
 // @version      ${manifest.version}
 // @description  將 Threads 變成 Outlook 或 Gmail 信箱，支援圖片模糊與 Esc 老闆鍵。
 // @homepageURL  https://github.com/${slug}
+// @license      MIT
 ${early.matches.map((pattern) => '// @match        ' + pattern).join('\n')}
 // @run-at       document-start
 // @noframes
