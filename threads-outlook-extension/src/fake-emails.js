@@ -5,7 +5,7 @@
   const HOUR = 3600 * 1000;
   const DAY = 24 * HOUR;
 
-  window.TO_FAKE_EMAILS = [
+  const ZH_EMAILS = [
     {
       id: 'boss-1',
       isBossMock: true,
@@ -163,10 +163,181 @@
     }
   ];
 
-  window.TO_FAKE_CALENDAR = [
+  const ZH_CALENDAR = [
     { time: '09:30 - 10:00', title: '每日站立會議 (Daily Standup)', location: '線上會議室 A', color: '#0f6cbd' },
     { time: '10:30 - 11:30', title: 'Q4 客戶服務入口改版進度同步', location: '會議室 502 / 線上同步', color: '#498205' },
     { time: '14:00 - 15:00', title: '報表系統效能檢討與容量規劃', location: '線上會議室 B', color: '#c4314b' },
     { time: '16:00 - 16:30', title: '跨部門需求確認與測試排程對齊', location: '會議室 301', color: '#8764b8' }
   ];
+
+  // English set: written as real English work mail, not a translation.
+  // `bucket` stays a Chinese key; the list header translates it.
+  const EN_EMAILS = [
+    {
+      id: 'boss-1',
+      isBossMock: true,
+      author: 'PM-Desk Project Tracker',
+      email: 'pm-notify@northwind-corp.example',
+      avatarLetter: 'P',
+      avatarColor: '#1b4d7a',
+      subject: 'Reminder: Q4 Customer Portal Redesign — Week 49 status update due today',
+      preview: 'Workstream leads, please update this week\'s milestone progress and next week\'s tasks by 5:00 PM today...',
+      timestamp: now - 2 * HOUR,
+      timeLabel: '9:15 AM',
+      fullTimeLabel: 'Fri 12/11/2026 9:15 AM',
+      bucket: '今天',
+      unread: true,
+      blockedBanner: false,
+      bodyHtml: `
+        <div class="to-mock-card">
+          <div class="to-mock-kicker">Automated project status reminder</div>
+          <h3 class="to-mock-heading">Q4 Customer Portal Redesign — Week 49 roll-up</h3>
+          <p>Hi team,</p>
+          <p>Please update your progress on the project board by <strong>5:00 PM today</strong>. The weekly report is compiled automatically on Friday evening and sent to leadership for review.</p>
+          <div class="to-mock-box">
+            <div><strong>Project code:</strong> NW-2026-Q4-PORTAL</div>
+            <div><strong>Overall progress:</strong> 78% (on schedule)</div>
+            <div><strong>Next milestone:</strong> UAT sign-off (Dec 18, 2026)</div>
+            <div><strong>Open items:</strong> report export fields and the permissions matrix</div>
+          </div>
+          <p>If you're blocked by another team or need to move a date, leave a comment on the board and tag the PM.</p>
+          <p class="to-mock-sign">This message was sent automatically by the project tracking system.<br>Project Management Office (PMO)</p>
+        </div>
+      `
+    },
+    {
+      id: 'boss-2',
+      isBossMock: true,
+      author: 'CloudOps Monitoring',
+      email: 'ops-report@northwind-corp.example',
+      avatarLetter: 'C',
+      avatarColor: '#174e74',
+      subject: '[Change complete] Nightly batch reporting tuned — response times down 42%',
+      preview: 'Index rebuild and cache tiering are done. Morning peak CPU is holding below 35%...',
+      timestamp: now - 20 * HOUR,
+      timeLabel: 'Thu 3:40 PM',
+      fullTimeLabel: 'Thu 12/10/2026 3:40 PM',
+      bucket: '昨天',
+      unread: true,
+      blockedBanner: true,
+      bodyHtml: `
+        <div class="to-mock-card">
+          <div class="to-mock-kicker">Infrastructure operations report · CloudOps</div>
+          <h3 class="to-mock-heading">Nightly batch and database query tuning results</h3>
+          <p><strong>Change ID: CHG-2026-88412 &nbsp;|&nbsp; Status: Completed and verified</strong></p>
+          <p>During yesterday's maintenance window we rebuilt the composite indexes on the core reporting cluster and moved the daily reconciliation batch to a dedicated read replica.</p>
+          <div class="to-mock-box">
+            <div><strong>Before and after:</strong></div>
+            <ul style="margin:6px 0 0 18px; padding:0; line-height:1.8;">
+              <li>Daily sales summary report runtime: <strong>48 min → 19 min</strong></li>
+              <li>Database P95 query latency: <strong>310 ms → 178 ms</strong></li>
+              <li>CPU at the 9:00 AM sign-in peak: <strong>steady below 35%</strong></li>
+            </ul>
+          </div>
+          <p>All service health checks are green (HTTP 200). We'll keep monitoring for 72 hours and include the results in the monthly capacity planning report.</p>
+          <p class="to-mock-sign">Cloud Platform &amp; Infrastructure Operations</p>
+        </div>
+      `
+    },
+    {
+      id: 'boss-3',
+      isBossMock: true,
+      author: 'Finance Desk',
+      email: 'finance-desk@northwind-corp.example',
+      avatarLetter: 'F',
+      avatarColor: '#1c5d58',
+      subject: 'Action required: December expense reports and purchase requests close on Dec 22',
+      preview: 'To support year-end close, please submit all expense reports for manager approval by 12:00 PM on Tue, Dec 22...',
+      timestamp: now - 2 * DAY,
+      timeLabel: 'Wed 2:18 PM',
+      fullTimeLabel: 'Wed 12/9/2026 2:18 PM',
+      bucket: '本週',
+      unread: false,
+      blockedBanner: false,
+      bodyHtml: `
+        <div class="to-mock-card">
+          <div class="to-mock-kicker">Year-end close notice from Finance</div>
+          <h3 class="to-mock-heading">December expense and reimbursement deadlines</h3>
+          <p>Hi everyone,</p>
+          <p>As we close the books for 2026, please note the following dates if you have travel, client entertainment or small project purchases to claim:</p>
+          <div class="to-mock-box">
+            <div><strong>Online submission deadline:</strong> Tue, Dec 22, 2026, 12:00 PM</div>
+            <div><strong>Paper receipts:</strong> drop off at the 6th floor Finance desk by 5:00 PM on Wed, Dec 23</div>
+            <div><strong>Expected payment date:</strong> Wed, Dec 30, 2026</div>
+          </div>
+          <p>Anything submitted after the deadline will be processed in the January 2027 cycle. Thanks for your help.</p>
+        </div>
+      `
+    },
+    {
+      id: 'boss-4',
+      isBossMock: true,
+      author: 'Wiki Digest',
+      email: 'wiki-digest@northwind-corp.example',
+      avatarLetter: 'W',
+      avatarColor: '#5c3c6b',
+      subject: 'Weekly docs digest: Partner API spec v2.4 and staging deployment guide updated',
+      preview: '3 pages you follow were updated: new webhook signature examples, clarified pagination parameters...',
+      timestamp: now - 3 * DAY,
+      timeLabel: 'Tue 10:50 AM',
+      fullTimeLabel: 'Tue 12/8/2026 10:50 AM',
+      bucket: '本週',
+      unread: false,
+      blockedBanner: true,
+      bodyHtml: `
+        <div class="to-mock-card">
+          <div class="to-mock-kicker">Confluence weekly digest</div>
+          <h3 class="to-mock-heading">Recently updated pages</h3>
+          <p>Here are the key pages updated in your spaces over the last 7 days:</p>
+          <div class="to-mock-box">
+            <div>1. <strong>Partner API Specification v2.4</strong> — added webhook HMAC-SHA256 signature verification examples</div>
+            <div>2. <strong>Staging Environment Quick Deployment Guide</strong> — updated container image tags and environment variables</div>
+            <div>3. <strong>Support Ticket SLA Escalation Process</strong> — adjusted the P2 escalation threshold</div>
+          </div>
+          <p>Questions about a page? Leave a comment at the bottom and mention the page owner.</p>
+        </div>
+      `
+    },
+    {
+      id: 'boss-5',
+      isBossMock: true,
+      author: 'HR Learning Portal',
+      email: 'hr-learning@northwind-corp.example',
+      avatarLetter: 'H',
+      avatarColor: '#2c5b8c',
+      subject: 'Registration open: Cross-functional collaboration and project risk management workshop',
+      preview: 'This live online session runs next Wednesday at 2:00 PM and counts for 2 hours of annual learning credit...',
+      timestamp: now - 4 * DAY,
+      timeLabel: 'Mon 4:05 PM',
+      fullTimeLabel: 'Mon 12/7/2026 4:05 PM',
+      bucket: '本週',
+      unread: false,
+      blockedBanner: false,
+      bodyHtml: `
+        <div class="to-mock-card">
+          <div class="to-mock-kicker">Learning &amp; Development</div>
+          <h3 class="to-mock-heading">Cross-functional collaboration and project risk management workshop</h3>
+          <p>Hi everyone,</p>
+          <p>Registration is now open for December's internal workshop. A senior consultant will walk through real cases on managing scope changes and communicating with stakeholders.</p>
+          <div class="to-mock-box">
+            <div><strong>When:</strong> Wed, Dec 16, 2026, 2:00 – 4:00 PM</div>
+            <div><strong>Format:</strong> live online session (the meeting link is emailed after you register)</div>
+            <div><strong>Learning credit:</strong> 2 hours</div>
+          </div>
+          <p class="to-mock-sign">Human Resources, Talent Development</p>
+        </div>
+      `
+    }
+  ];
+
+  const EN_CALENDAR = [
+    { time: '9:30 – 10:00 AM', title: 'Daily standup', location: 'Online meeting room A', color: '#0f6cbd' },
+    { time: '10:30 – 11:30 AM', title: 'Q4 Customer Portal Redesign sync', location: 'Room 502 / online', color: '#498205' },
+    { time: '2:00 – 3:00 PM', title: 'Reporting performance review and capacity planning', location: 'Online meeting room B', color: '#c4314b' },
+    { time: '4:00 – 4:30 PM', title: 'Cross-team requirements and test schedule alignment', location: 'Room 301', color: '#8764b8' }
+  ];
+
+  const byLanguage = (zh, en) => () => (window.TO_I18N?.lang === 'en' ? en : zh);
+  Object.defineProperty(window, 'TO_FAKE_EMAILS', { get: byLanguage(ZH_EMAILS, EN_EMAILS), configurable: true });
+  Object.defineProperty(window, 'TO_FAKE_CALENDAR', { get: byLanguage(ZH_CALENDAR, EN_CALENDAR), configurable: true });
 })();

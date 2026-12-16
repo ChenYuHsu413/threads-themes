@@ -1,6 +1,9 @@
 (() => {
   'use strict';
 
+  const I18N = window.TO_I18N;
+  const t = (key, vars) => I18N.t(key, vars);
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -332,29 +335,29 @@
       return `
         <header class="to-menubar">
           <div class="to-menubar-left">
-            <button class="to-hamburger-btn" data-action="toggle-folders" title="展開/摺疊資料夾窗格">${ICONS.hamburger}</button>
+            <button class="to-hamburger-btn" data-action="toggle-folders" title="${t('展開/摺疊資料夾窗格')}">${ICONS.hamburger}</button>
             <div class="to-gm-brand to-gm-only">${GM.logo}<span>Gmail</span></div>
-            <button class="to-menu-tab to-ol-only" data-action="menu-file" data-has-dropdown="1">檔案</button>
-            <button class="to-menu-tab active to-ol-only" data-action="menu-home">首頁</button>
-            <button class="to-menu-tab to-ol-only" data-action="menu-view" data-has-dropdown="1">檢視</button>
-            <button class="to-menu-tab to-ol-only" data-action="menu-help">說明</button>
+            <button class="to-menu-tab to-ol-only" data-action="menu-file" data-has-dropdown="1">${t('檔案')}</button>
+            <button class="to-menu-tab active to-ol-only" data-action="menu-home">${t('首頁')}</button>
+            <button class="to-menu-tab to-ol-only" data-action="menu-view" data-has-dropdown="1">${t('檢視')}</button>
+            <button class="to-menu-tab to-ol-only" data-action="menu-help">${t('說明')}</button>
           </div>
           <div class="to-menubar-center">
             <div class="to-search-wrap">
               ${ICONS.search}
-              <input class="to-search-input" type="text" placeholder="搜尋郵件、寄件者或主題..." />
-              <button class="to-search-clear" data-action="clear-search" title="清除搜尋">✕</button>
-              <button class="to-gm-search-tune to-gm-only" data-action="list-filter" data-has-dropdown="1" title="顯示搜尋選項">${GM.tune}</button>
+              <input class="to-search-input" type="text" placeholder="${t('搜尋郵件、寄件者或主題...')}" />
+              <button class="to-search-clear" data-action="clear-search" title="${t('清除搜尋')}">✕</button>
+              <button class="to-gm-search-tune to-gm-only" data-action="list-filter" data-has-dropdown="1" title="${t('顯示搜尋選項')}">${GM.tune}</button>
             </div>
           </div>
           <div class="to-menubar-right">
-            <span class="to-subtle-status to-ol-only" id="to-status-badge">已連線</span>
+            <span class="to-subtle-status to-ol-only" id="to-status-badge">${t('已連線')}</span>
             <div class="to-gm-topicons to-gm-only">
-              <button class="to-gm-iconbtn" data-action="menu-help" title="支援">${GM.help}</button>
-              <button class="to-gm-iconbtn" data-action="menu-view" data-has-dropdown="1" title="設定">${GM.gear}</button>
-              <button class="to-gm-iconbtn" data-action="boss-toggle" title="詢問 Gemini (Esc)">${GM.sparkle}</button>
-              <button class="to-gm-iconbtn" data-action="menu-file" data-has-dropdown="1" title="Google 應用程式">${GM.apps}</button>
-              <button class="to-gm-avatar" id="to-gm-avatar" data-action="rail-switch" data-rail="apps" data-has-dropdown="1" title="Google 帳戶">W</button>
+              <button class="to-gm-iconbtn" data-action="menu-help" title="${t('支援')}">${GM.help}</button>
+              <button class="to-gm-iconbtn" data-action="menu-view" data-has-dropdown="1" title="${t('設定')}">${GM.gear}</button>
+              <button class="to-gm-iconbtn" data-action="boss-toggle" title="${t('詢問 Gemini (Esc)')}">${GM.sparkle}</button>
+              <button class="to-gm-iconbtn" data-action="menu-file" data-has-dropdown="1" title="${t('Google 應用程式')}">${GM.apps}</button>
+              <button class="to-gm-avatar" id="to-gm-avatar" data-action="rail-switch" data-rail="apps" data-has-dropdown="1" title="${t('Google 帳戶')}">W</button>
             </div>
           </div>
         </header>
@@ -380,8 +383,8 @@
         <div id="to-dropdown-slot"></div>
         <div class="to-toast" id="to-toast"></div>
         <div class="to-dm-bar" id="to-dm-bar">
-          <button type="button" class="to-dm-bar-btn primary" data-action="exit-messages">← 返回信箱偽裝</button>
-          <button type="button" class="to-dm-bar-btn" data-action="boss-toggle" title="切換工作郵件畫面 (Esc)">老闆鍵 (Esc)</button>
+          <button type="button" class="to-dm-bar-btn primary" data-action="exit-messages">${t('← 返回信箱偽裝')}</button>
+          <button type="button" class="to-dm-bar-btn" data-action="boss-toggle" title="${t('切換工作郵件畫面 (Esc)')}">${t('老闆鍵 (Esc)')}</button>
         </div>
       `;
     }
@@ -695,7 +698,7 @@
       ) return;
       if (window.TO_PARSER?.hasMoreRepliesButton()) {
         window.TO_PARSER.loadMoreReplies();
-        this.showToast('正在自動載入更多回覆…');
+        this.showToast(t('正在自動載入更多回覆…'));
         return;
       }
       if (++this._autoMoreAttempts < 3) {
@@ -823,7 +826,7 @@
       window.TO_CONTENT?.syncMessagesView?.();
       this.dropdown = null;
       this.renderAll();
-      this.showToast(this.bossMode ? '已切換至工作郵件檢視 (按 Esc 返回)' : '已返回郵件同步檢視');
+      this.showToast(this.bossMode ? t('已切換至工作郵件檢視 (按 Esc 返回)') : t('已返回郵件同步檢視'));
     }
 
     // Load more while the list is at (or near) its bottom. Called on scroll, after
@@ -881,7 +884,7 @@
 
       const ok = window.TO_PARSER?.navigateToHomeFeed();
       if (ok) {
-        this.showToast('正在切回「為你推薦」載入完整郵件…');
+        this.showToast(t('正在切回「為你推薦」載入完整郵件…'));
         setTimeout(() => window.TO_CONTENT?.forceRescrape(), 450);
         setTimeout(() => window.TO_CONTENT?.forceRescrape(), 1300);
         setTimeout(() => {
@@ -898,7 +901,7 @@
     formatSubject(post) {
       if (post.isBossMock) return post.subject;
       // Gmail has no [External] subject tag; it would look wrong there.
-      const prefix = this.settings.externalPrefix && !this.isGmail() ? '[外部郵件]' : '';
+      const prefix = this.settings.externalPrefix && !this.isGmail() ? t('[外部郵件]') : '';
       return `${prefix}${post.subjectBase}`;
     }
 
@@ -907,9 +910,14 @@
       if (!p.timestamp || p.isBossMock) return p.timeLabel || '';
       const d = new Date(p.timestamp);
       const now = new Date();
+      if (I18N.lang === 'en') {
+        if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        if (d.getFullYear() === now.getFullYear()) return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        return d.toLocaleDateString('en-US');
+      }
       if (d.toDateString() === now.toDateString()) {
         const h = d.getHours();
-        return `${h < 12 ? '上午' : '下午'}${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+        return `${h < 12 ? t('上午') : t('下午')}${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
       }
       if (d.getFullYear() === now.getFullYear()) return `${d.getMonth() + 1}月${d.getDate()}日`;
       return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
@@ -930,30 +938,30 @@
           <button class="to-gm-tab ${this.activeFolder === id ? 'active' : ''}" data-action="select-folder" data-folder="${id}">
             <span class="to-gm-tab-icon">${icon}</span>
             <span class="to-gm-tab-text">
-              <span class="to-gm-tab-label">${label}${badge ? ` <span class="to-gm-tab-badge" style="background:${badgeColor}">${badge} 則新郵件</span>` : ''}</span>
+              <span class="to-gm-tab-label">${label}${badge ? ` <span class="to-gm-tab-badge" style="background:${badgeColor}">${t('{n} 則新郵件', { n: badge })}</span>` : ''}</span>
               ${sub ? `<span class="to-gm-tab-sub">${escapeHtml(sub)}</span>` : ''}
             </span>
           </button>`;
         tabs = `
           <div class="to-gm-tabs">
-            ${tab('inbox', GM.inbox, '主要', 0, '', '')}
-            ${tab('external', GM.tag, '促銷內容', media.length, '#188038', media[0] ? `${media[0].author} — ${media[0].subjectBase}` : '')}
-            ${tab('suggested', GM.people, '社交網路', this.sidebarSuggested.length, '#1a73e8', this.sidebarSuggested.map((s) => s.username).slice(0, 3).join('、'))}
-            ${tab('trending', GM.info, '最新快訊', this.sidebarTrending.length, '#e8710a', this.sidebarTrending[0]?.title || '')}
+            ${tab('inbox', GM.inbox, t('主要'), 0, '', '')}
+            ${tab('external', GM.tag, t('促銷內容'), media.length, '#188038', media[0] ? `${media[0].author} — ${media[0].subjectBase}` : '')}
+            ${tab('suggested', GM.people, t('社交網路'), this.sidebarSuggested.length, '#1a73e8', this.sidebarSuggested.map((s) => s.username).slice(0, 3).join('、'))}
+            ${tab('trending', GM.info, t('最新快訊'), this.sidebarTrending.length, '#e8710a', this.sidebarTrending[0]?.title || '')}
           </div>`;
       }
 
       return `
         <div class="to-gm-toolbar">
-          <button class="to-gm-iconbtn small to-gm-selectall" data-action="mark-read-toggle" title="選取">${GM.checkbox}${GM.caretDown}</button>
-          <button class="to-gm-iconbtn" data-action="list-refresh" title="重新整理">${GM.refresh}</button>
-          <button class="to-gm-iconbtn ${this.sortMode !== 'default' || this.filterMode !== 'all' ? 'active' : ''}" data-action="list-sort" data-has-dropdown="1" title="更多">${GM.moreVert}</button>
+          <button class="to-gm-iconbtn small to-gm-selectall" data-action="mark-read-toggle" title="${t('選取')}">${GM.checkbox}${GM.caretDown}</button>
+          <button class="to-gm-iconbtn" data-action="list-refresh" title="${t('重新整理')}">${GM.refresh}</button>
+          <button class="to-gm-iconbtn ${this.sortMode !== 'default' || this.filterMode !== 'all' ? 'active' : ''}" data-action="list-sort" data-has-dropdown="1" title="${t('更多')}">${GM.moreVert}</button>
           ${showCrumb ? `<span class="to-gm-crumb">${escapeHtml(titleText)}</span>` : ''}
-          ${hasFilter ? `<button class="to-gm-clear" data-action="clear-author-filter">顯示全部</button>` : ''}
+          ${hasFilter ? `<button class="to-gm-clear" data-action="clear-author-filter">${t('顯示全部')}</button>` : ''}
           <div class="to-gm-spacer"></div>
-          <span class="to-gm-range">${visibleCount ? `第 1-${visibleCount} 封，共 ${visibleCount} 封` : ''}</span>
-          <button class="to-gm-iconbtn" disabled title="較新">${GM.chevLeft}</button>
-          <button class="to-gm-iconbtn" data-action="load-more" title="較舊">${GM.chevRight}</button>
+          <span class="to-gm-range">${visibleCount ? t('第 1-{n} 封，共 {n} 封', { n: visibleCount }) : ''}</span>
+          <button class="to-gm-iconbtn" disabled title="${t('較新')}">${GM.chevLeft}</button>
+          <button class="to-gm-iconbtn" data-action="load-more" title="${t('較舊')}">${GM.chevRight}</button>
         </div>
         ${tabs}
       `;
@@ -967,7 +975,7 @@
         <div class="to-mail-row to-gm-row ${isUnread ? 'unread' : ''} ${isSelected ? 'selected' : ''}" data-action="select-mail" data-post-id="${escapeHtml(p.id)}">
           <span class="to-gm-row-icons">
             <span class="to-gm-cb">${GM.checkbox}</span>
-            <button class="to-gm-star ${isFlagged ? 'on' : ''}" data-action="flag-selected" data-post-id="${escapeHtml(p.id)}" title="${isFlagged ? '已加星號' : '未加星號'}">${isFlagged ? GM.starOn : GM.star}</button>
+            <button class="to-gm-star ${isFlagged ? 'on' : ''}" data-action="flag-selected" data-post-id="${escapeHtml(p.id)}" title="${isFlagged ? t('已加星號') : t('未加星號')}">${isFlagged ? GM.starOn : GM.star}</button>
             <span class="to-gm-imp">${GM.important}</span>
           </span>
           <span class="to-mail-sender">${escapeHtml(p.author)}</span>
@@ -1174,9 +1182,9 @@
         }
         case 'menu-file':
           this.openDropdown(el, [
-            { label: '重新同步貼文清單', onClick: () => { window.TO_CONTENT?.forceRescrape(); this.showToast('已同步最新郵件'); } },
-            { label: '載入更多貼文', onClick: () => this.requestMoreFeedPosts() },
-            { label: '切換至原版 Threads 介面', onClick: () => window.TO_CONTENT?.setEnabled(false) }
+            { label: t('重新同步貼文清單'), onClick: () => { window.TO_CONTENT?.forceRescrape(); this.showToast(t('已同步最新郵件')); } },
+            { label: t('載入更多貼文'), onClick: () => this.requestMoreFeedPosts() },
+            { label: t('切換至原版 Threads 介面'), onClick: () => window.TO_CONTENT?.setEnabled(false) }
           ]);
           break;
         case 'menu-home':
@@ -1219,7 +1227,7 @@
           if (!opened) {
             // Single-column view unmounted the list; navigate back to /messages root to reload
             window.TO_PARSER?.navigateToMessages();
-            this.showToast('正在載入對話清單，請再點一次對象');
+            this.showToast(t('正在載入對話清單，請再點一次對象'));
           }
           this.renderMailList();
           this.renderReadingPane();
@@ -1232,11 +1240,11 @@
           if (!cardId) break;
           const ok = window.TO_PARSER?.openDmSharedCard(cardId);
           if (ok) {
-            this.showToast('正在開啟原貼文…');
+            this.showToast(t('正在開啟原貼文…'));
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 500);
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 1400);
           } else {
-            this.showToast('找不到原貼文卡片，請重新同步或切換原版私訊');
+            this.showToast(t('找不到原貼文卡片，請重新同步或切換原版私訊'));
           }
           break;
         }
@@ -1245,10 +1253,10 @@
             this.dmPendingFiles = names;
             this._lastReadingFp = '';
             this.renderReadingPane();
-            this.showToast(`已附加 ${names.length} 個檔案，按「傳送」即可送出`);
+            this.showToast(t('已附加 {n} 個檔案，按「傳送」即可送出', { n: names.length }));
           });
           if (!res?.ok) {
-            this.showToast('找不到圖片上傳欄位，請先選擇對話或點「原版私訊」');
+            this.showToast(t('找不到圖片上傳欄位，請先選擇對話或點「原版私訊」'));
           }
           break;
         }
@@ -1267,7 +1275,7 @@
             if (input) input.value = '';
             this._lastReadingFp = '';
             this.renderReadingPane();
-            this.showToast(hasAttachment ? '已傳送圖片與訊息' : '已傳送訊息');
+            this.showToast(hasAttachment ? t('已傳送圖片與訊息') : t('已傳送訊息'));
             setTimeout(() => {
               this.root?.querySelector('#to-dm-reply-input')?.focus();
             }, 220);
@@ -1275,7 +1283,7 @@
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 1600);
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 2800);
           } else {
-            this.showToast('找不到私訊輸入框，請先選擇對話或切換原版檢視');
+            this.showToast(t('找不到私訊輸入框，請先選擇對話或切換原版檢視'));
           }
           break;
         }
@@ -1289,11 +1297,11 @@
           break;
         case 'menu-view':
           this.openDropdown(el, [
-            { label: this.isGmail() ? '切換至 Outlook（深色）' : '切換至 Gmail（淺色）', onClick: () => window.TO_CONTENT?.updateOption('theme', this.isGmail() ? 'outlook' : 'gmail') },
-            { label: `${this.settings.blurMedia ? '✓ ' : ''}預設模糊圖片與影片`, onClick: () => window.TO_CONTENT?.updateOption('blurMedia', !this.settings.blurMedia) },
-            { label: `${this.settings.hoverPeek ? '✓ ' : ''}滑鼠懸停微預覽圖片`, onClick: () => window.TO_CONTENT?.updateOption('hoverPeek', !this.settings.hoverPeek) },
-            { label: `${this.settings.externalPrefix ? '✓ ' : ''}主旨顯示 [外部郵件] 前綴`, onClick: () => window.TO_CONTENT?.updateOption('externalPrefix', !this.settings.externalPrefix) },
-            { label: `${this.folderCollapsed ? '' : '✓ '}顯示左側資料夾窗格`, onClick: () => { this.folderCollapsed = !this.folderCollapsed; this.renderFolders(); } }
+            { label: this.isGmail() ? t('切換至 Outlook（深色）') : t('切換至 Gmail（淺色）'), onClick: () => window.TO_CONTENT?.updateOption('theme', this.isGmail() ? 'outlook' : 'gmail') },
+            { label: `${this.settings.blurMedia ? '✓ ' : ''}${t('預設模糊圖片與影片')}`, onClick: () => window.TO_CONTENT?.updateOption('blurMedia', !this.settings.blurMedia) },
+            { label: `${this.settings.hoverPeek ? '✓ ' : ''}${t('滑鼠懸停微預覽圖片')}`, onClick: () => window.TO_CONTENT?.updateOption('hoverPeek', !this.settings.hoverPeek) },
+            { label: `${this.settings.externalPrefix ? '✓ ' : ''}${t('主旨顯示 [外部郵件] 前綴')}`, onClick: () => window.TO_CONTENT?.updateOption('externalPrefix', !this.settings.externalPrefix) },
+            { label: `${this.folderCollapsed ? '' : '✓ '}${t('顯示左側資料夾窗格')}`, onClick: () => { this.folderCollapsed = !this.folderCollapsed; this.renderFolders(); } }
           ]);
           break;
         case 'menu-help':
@@ -1317,8 +1325,8 @@
           }
           if (view === 'apps') {
             this.openDropdown(el, [
-              { label: '切換回原版 Threads', onClick: () => window.TO_CONTENT?.setEnabled(false) },
-              { label: '快速鍵說明', onClick: () => { this.helpOpen = true; this.renderModal(); } }
+              { label: t('切換回原版 Threads'), onClick: () => window.TO_CONTENT?.setEnabled(false) },
+              { label: t('快速鍵說明'), onClick: () => { this.helpOpen = true; this.renderModal(); } }
             ]);
             return;
           }
@@ -1343,7 +1351,7 @@
           if (!item) break;
           const ok = window.TO_PARSER?.openSidebarItem(item.id);
           if (!ok) {
-            this.showToast('項目已不在頁面上，請重新同步');
+            this.showToast(t('項目已不在頁面上，請重新同步'));
             break;
           }
           this.activeFolder = 'inbox';
@@ -1355,7 +1363,7 @@
             this.topicFilter = { label: item.title, knownIds: new Set(this.feedOrder) };
           }
           this.renderAll();
-          this.showToast(item.kind === 'suggested' ? `正在載入 ${item.username} 的郵件…` : `正在載入「${item.title}」相關郵件…`);
+          this.showToast(item.kind === 'suggested' ? t('正在載入 {name} 的郵件…', { name: item.username }) : t('正在載入「{title}」相關郵件…', { title: item.title }));
           setTimeout(() => window.TO_CONTENT?.forceRescrape(), 600);
           setTimeout(() => window.TO_CONTENT?.forceRescrape(), 1600);
           break;
@@ -1364,10 +1372,10 @@
           const item = this.getSelectedSideItem();
           if (!item) break;
           if (window.TO_PARSER?.followSidebarSuggestion(item.id)) {
-            this.showToast(item.isFollowing ? '已更新追蹤狀態' : `已將 ${item.username} 加入連絡人`);
+            this.showToast(item.isFollowing ? t('已更新追蹤狀態') : t('已將 {name} 加入連絡人', { name: item.username }));
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 600);
           } else {
-            this.showToast('找不到原始追蹤按鈕，請重新同步');
+            this.showToast(t('找不到原始追蹤按鈕，請重新同步'));
           }
           break;
         }
@@ -1402,35 +1410,35 @@
           break;
         case 'new-mail-menu':
           this.openDropdown(el, [
-            { label: '開啟偽裝撰寫草稿（工作筆記）', onClick: () => { this.activeRail = 'compose'; this.renderReadingPane(); } },
-            { label: '切換至原版 Threads 發文', onClick: () => { window.TO_CONTENT?.setEnabled(false); setTimeout(() => window.TO_PARSER?.triggerNativeCreate(), 200); } }
+            { label: t('開啟偽裝撰寫草稿（工作筆記）'), onClick: () => { this.activeRail = 'compose'; this.renderReadingPane(); } },
+            { label: t('切換至原版 Threads 發文'), onClick: () => { window.TO_CONTENT?.setEnabled(false); setTimeout(() => window.TO_PARSER?.triggerNativeCreate(), 200); } }
           ]);
           break;
         case 'quick-steps':
           this.openDropdown(el, [
-            { label: '⚡ 立即同步 / 載入更多貼文', onClick: () => this.requestMoreFeedPosts() },
-            { label: '🛡️ 立即啟用老闆鍵 (Esc)', onClick: () => this.toggleBossMode(true) },
-            { label: '👁️ 切換全部圖片模糊設定', onClick: () => window.TO_CONTENT?.updateOption('blurMedia', !this.settings.blurMedia) },
-            { label: '↩️ 暫時關閉 Outlook 模式', onClick: () => window.TO_CONTENT?.setEnabled(false) }
+            { label: t('⚡ 立即同步 / 載入更多貼文'), onClick: () => this.requestMoreFeedPosts() },
+            { label: t('🛡️ 立即啟用老闆鍵 (Esc)'), onClick: () => this.toggleBossMode(true) },
+            { label: t('👁️ 切換全部圖片模糊設定'), onClick: () => window.TO_CONTENT?.updateOption('blurMedia', !this.settings.blurMedia) },
+            { label: t('↩️ 暫時關閉 Outlook 模式'), onClick: () => window.TO_CONTENT?.setEnabled(false) }
           ]);
           break;
         case 'mark-read-toggle': {
           const sel = this.getSelectedPost();
           if (this.bossMode) {
-            this.showToast('已更新讀取狀態');
+            this.showToast(t('已更新讀取狀態'));
             return;
           }
           if (sel) {
             if (this.readIds.has(sel.id)) {
               this.readIds.delete(sel.id);
-              this.showToast('已標記為未讀取');
+              this.showToast(t('已標記為未讀取'));
             } else {
               this.readIds.add(sel.id);
-              this.showToast('已標記為已讀取');
+              this.showToast(t('已標記為已讀取'));
             }
           } else {
             this.getVisiblePosts().forEach((p) => this.readIds.add(p.id));
-            this.showToast('已將目前清單全部標記為已讀取');
+            this.showToast(t('已將目前清單全部標記為已讀取'));
           }
           this.renderFolders();
           this.renderMailList();
@@ -1441,11 +1449,11 @@
           if (!sel || this.bossMode) return;
           if (this.activeFolder === 'deleted') {
             this.deletedIds.delete(sel.id);
-            this.showToast('已還原至收件匣');
+            this.showToast(t('已還原至收件匣'));
           } else {
             this.deletedIds.add(sel.id);
             this.selectedPostId = null;
-            this.showToast('已移至「已刪除的項目」');
+            this.showToast(t('已移至「已刪除的項目」'));
           }
           this.renderAll();
           break;
@@ -1455,10 +1463,10 @@
           if (!postId || this.bossMode) return;
           if (this.flaggedIds.has(postId)) {
             this.flaggedIds.delete(postId);
-            this.showToast('已取消旗標');
+            this.showToast(t('已取消旗標'));
           } else {
             this.flaggedIds.add(postId);
-            this.showToast('已加上重點旗標');
+            this.showToast(t('已加上重點旗標'));
           }
           this.renderFolders();
           this.renderMailList();
@@ -1499,10 +1507,10 @@
           if (this.bossMode) return;
           const res = window.TO_PARSER?.triggerAction(postId, 'like');
           if (res?.ok) {
-            this.showToast('已同步讚狀態至 Threads');
+            this.showToast(t('已同步讚狀態至 Threads'));
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 350);
           } else {
-            this.showToast('請確認已在 Threads 登入後再互動');
+            this.showToast(t('請確認已在 Threads 登入後再互動'));
           }
           break;
         }
@@ -1511,10 +1519,10 @@
           if (this.bossMode) return;
           const res = window.TO_PARSER?.triggerAction(postId, 'repost');
           if (res?.ok) {
-            this.showToast('已觸發 Threads 轉發');
+            this.showToast(t('已觸發 Threads 轉發'));
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 400);
           } else {
-            this.showToast('請先開啟原始貼文或登入 Threads');
+            this.showToast(t('請先開啟原始貼文或登入 Threads'));
           }
           break;
         }
@@ -1526,7 +1534,7 @@
           this.authorFilter = this.authorFilter === author ? '' : author;
           this.activeRail = 'mail';
           this.renderAll();
-          if (this.authorFilter) this.showToast(`僅顯示來自 ${author} 的郵件`);
+          if (this.authorFilter) this.showToast(t('僅顯示來自 {name} 的郵件', { name: author }));
           break;
         }
         case 'clear-author-filter':
@@ -1537,7 +1545,7 @@
         case 'list-refresh':
           if (this.isMessagesFolder()) {
             window.TO_CONTENT?.forceRescrape();
-            this.showToast('已重新同步私訊');
+            this.showToast(t('已重新同步私訊'));
             break;
           }
           this.requestMoreFeedPosts();
@@ -1545,16 +1553,16 @@
           break;
         case 'list-filter':
           this.openDropdown(el, [
-            { label: `${this.filterMode === 'all' ? '✓ ' : ''}全部郵件`, onClick: () => { this.filterMode = 'all'; this.renderMailList(); } },
-            { label: `${this.filterMode === 'unread' ? '✓ ' : ''}僅顯示未讀取`, onClick: () => { this.filterMode = 'unread'; this.renderMailList(); } },
-            { label: `${this.filterMode === 'media' ? '✓ ' : ''}僅顯示含附件 (圖片/影片)`, onClick: () => { this.filterMode = 'media'; this.renderMailList(); } }
+            { label: `${this.filterMode === 'all' ? '✓ ' : ''}${t('全部郵件')}`, onClick: () => { this.filterMode = 'all'; this.renderMailList(); } },
+            { label: `${this.filterMode === 'unread' ? '✓ ' : ''}${t('僅顯示未讀取')}`, onClick: () => { this.filterMode = 'unread'; this.renderMailList(); } },
+            { label: `${this.filterMode === 'media' ? '✓ ' : ''}${t('僅顯示含附件 (圖片/影片)')}`, onClick: () => { this.filterMode = 'media'; this.renderMailList(); } }
           ]);
           break;
         case 'list-sort':
           this.openDropdown(el, [
-            { label: `${this.sortMode === 'default' ? '✓ ' : ''}依原始時間順序`, onClick: () => { this.sortMode = 'default'; this.renderMailList(); } },
-            { label: `${this.sortMode === 'likes' ? '✓ ' : ''}依熱門度 (讚數)`, onClick: () => { this.sortMode = 'likes'; this.renderMailList(); } },
-            { label: `${this.sortMode === 'replies' ? '✓ ' : ''}依討論度 (回覆數)`, onClick: () => { this.sortMode = 'replies'; this.renderMailList(); } }
+            { label: `${this.sortMode === 'default' ? '✓ ' : ''}${t('依原始時間順序')}`, onClick: () => { this.sortMode = 'default'; this.renderMailList(); } },
+            { label: `${this.sortMode === 'likes' ? '✓ ' : ''}${t('依熱門度 (讚數)')}`, onClick: () => { this.sortMode = 'likes'; this.renderMailList(); } },
+            { label: `${this.sortMode === 'replies' ? '✓ ' : ''}${t('依討論度 (回覆數)')}`, onClick: () => { this.sortMode = 'replies'; this.renderMailList(); } }
           ]);
           break;
         case 'load-more':
@@ -1564,7 +1572,7 @@
           const replyId = el.dataset.replyId;
           const res = window.TO_PARSER?.triggerExpandSubReplies(replyId);
           if (res?.ok) {
-            this.showToast('正在展開樓中樓回覆…');
+            this.showToast(t('正在展開樓中樓回覆…'));
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 450);
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 1300);
           } else {
@@ -1574,7 +1582,7 @@
               this.loadingRepliesId = replyObj.id;
               this.selectedPostId = replyObj.id;
               window.TO_PARSER?.navigateToPostDetail(replyObj);
-              this.showToast('正在開啟子討論串…');
+              this.showToast(t('正在開啟子討論串…'));
             }
           }
           break;
@@ -1585,7 +1593,7 @@
           if (!replyObj) return;
           const inlineRes = window.TO_PARSER?.triggerExpandSubReplies(replyId);
           if (inlineRes?.ok) {
-            this.showToast('正在展開子回覆…');
+            this.showToast(t('正在展開子回覆…'));
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 500);
             setTimeout(() => window.TO_CONTENT?.forceRescrape(), 1300);
             return;
@@ -1594,19 +1602,19 @@
           this.loadingRepliesId = replyObj.id;
           this.selectedPostId = replyObj.id;
           window.TO_PARSER?.navigateToPostDetail(replyObj);
-          this.showToast('正在開啟此留言的子回覆串…');
+          this.showToast(t('正在開啟此留言的子回覆串…'));
           break;
         }
         case 'load-more-replies':
           window.TO_PARSER?.loadMoreReplies();
-          this.showToast('正在載入更多回覆…');
+          this.showToast(t('正在載入更多回覆…'));
           setTimeout(() => window.TO_CONTENT?.forceRescrape(), 700);
           setTimeout(() => window.TO_CONTENT?.forceRescrape(), 1700);
           break;
         case 'copy-link': {
           const url = el.dataset.url;
           if (url && navigator.clipboard) {
-            navigator.clipboard.writeText(url).then(() => this.showToast('已複製貼文連結')).catch(() => {});
+            navigator.clipboard.writeText(url).then(() => this.showToast(t('已複製貼文連結'))).catch(() => {});
           }
           break;
         }
@@ -1615,7 +1623,7 @@
           this.renderReadingPane();
           break;
         case 'save-draft':
-          this.showToast('已將草稿儲存至「草稿」資料夾');
+          this.showToast(t('已將草稿儲存至「草稿」資料夾'));
           break;
         case 'live-video-toggle': {
           e.stopPropagation();
@@ -1667,17 +1675,17 @@
       this._invalidateReadingLayers();
       const searchInput = this.root.querySelector('.to-search-input');
       if (searchInput) {
-        searchInput.placeholder = this.isGmail() ? '搜尋郵件' : '搜尋郵件、寄件者或主題...';
+        searchInput.placeholder = this.isGmail() ? t('搜尋郵件') : t('搜尋郵件、寄件者或主題...');
       }
       const avatar = this.root.querySelector('#to-gm-avatar');
       if (avatar) {
-        const acct = this.settings.accountEmail || 'work@company.com.tw';
+        const acct = I18N.setting('accountEmail', this.settings.accountEmail);
         avatar.textContent = (acct[0] || 'W').toUpperCase();
-        avatar.title = `Google 帳戶\n${acct}`;
+        avatar.title = `${t('Google 帳戶')}\n${acct}`;
       }
       const badge = this.root.querySelector('#to-status-badge');
       if (badge) {
-        badge.textContent = this.bossMode ? '工作模式 (Esc 返回)' : '已同步';
+        badge.textContent = this.bossMode ? t('工作模式 (Esc 返回)') : t('已同步');
         badge.classList.toggle('boss-on', this.bossMode);
       }
       this.renderRail();
@@ -1695,25 +1703,25 @@
       if (this.isGmail()) {
         // Gmail's right-hand side panel (Calendar / Keep / Tasks / Contacts).
         setHtml(rail, `
-          <button class="to-rail-btn ${this.activeRail === 'calendar' ? 'active' : ''}" data-action="rail-switch" data-rail="calendar" title="日曆">${GM.railCalendar}</button>
+          <button class="to-rail-btn ${this.activeRail === 'calendar' ? 'active' : ''}" data-action="rail-switch" data-rail="calendar" title="${t('日曆')}">${GM.railCalendar}</button>
           <button class="to-rail-btn" data-action="select-folder" data-folder="hot" title="Keep">${GM.railKeep}</button>
           <button class="to-rail-btn ${this.activeRail === 'todo' ? 'active' : ''}" data-action="rail-switch" data-rail="todo" title="Tasks">${GM.railTasks}</button>
-          <button class="to-rail-btn ${this.activeRail === 'contacts' ? 'active' : ''}" data-action="rail-switch" data-rail="contacts" title="聯絡人">${GM.railContacts}</button>
+          <button class="to-rail-btn ${this.activeRail === 'contacts' ? 'active' : ''}" data-action="rail-switch" data-rail="contacts" title="${t('聯絡人')}">${GM.railContacts}</button>
           <div class="to-gm-rail-sep"></div>
-          <button class="to-rail-btn" data-action="rail-switch" data-rail="apps" data-has-dropdown="1" title="取得外掛程式">${GM.plus}</button>
+          <button class="to-rail-btn" data-action="rail-switch" data-rail="apps" data-has-dropdown="1" title="${t('取得外掛程式')}">${GM.plus}</button>
         `);
         return;
       }
       setHtml(rail, `
-        <button class="to-rail-btn ${this.activeRail === 'mail' ? 'active' : ''}" data-action="rail-switch" data-rail="mail" title="郵件">${ICONS.mailRail}</button>
-        <button class="to-rail-btn ${this.activeRail === 'calendar' ? 'active' : ''}" data-action="rail-switch" data-rail="calendar" title="行事曆">${ICONS.calendarRail}</button>
-        <button class="to-rail-btn" data-action="rail-switch" data-rail="boss" title="Copilot / 老闆鍵 (Esc)">${ICONS.copilot}</button>
-        <button class="to-rail-btn ${this.activeRail === 'contacts' ? 'active' : ''}" data-action="rail-switch" data-rail="contacts" title="連絡人">${ICONS.peopleRail}</button>
-        <button class="to-rail-btn ${this.activeRail === 'todo' ? 'active' : ''}" data-action="rail-switch" data-rail="todo" title="To Do (已標記旗標)">${ICONS.todoRail}</button>
-        <button class="to-rail-btn" data-action="select-folder" data-folder="hot" title="重點討論">${ICONS.notesRail}</button>
-        <button class="to-rail-btn" data-action="select-folder" data-folder="external" title="OneDrive (含附件貼文)">${ICONS.cloudRail}</button>
+        <button class="to-rail-btn ${this.activeRail === 'mail' ? 'active' : ''}" data-action="rail-switch" data-rail="mail" title="${t('郵件')}">${ICONS.mailRail}</button>
+        <button class="to-rail-btn ${this.activeRail === 'calendar' ? 'active' : ''}" data-action="rail-switch" data-rail="calendar" title="${t('行事曆')}">${ICONS.calendarRail}</button>
+        <button class="to-rail-btn" data-action="rail-switch" data-rail="boss" title="${t('Copilot / 老闆鍵 (Esc)')}">${ICONS.copilot}</button>
+        <button class="to-rail-btn ${this.activeRail === 'contacts' ? 'active' : ''}" data-action="rail-switch" data-rail="contacts" title="${t('連絡人')}">${ICONS.peopleRail}</button>
+        <button class="to-rail-btn ${this.activeRail === 'todo' ? 'active' : ''}" data-action="rail-switch" data-rail="todo" title="${t('To Do (已標記旗標)')}">${ICONS.todoRail}</button>
+        <button class="to-rail-btn" data-action="select-folder" data-folder="hot" title="${t('重點討論')}">${ICONS.notesRail}</button>
+        <button class="to-rail-btn" data-action="select-folder" data-folder="external" title="${t('OneDrive (含附件貼文)')}">${ICONS.cloudRail}</button>
         <div class="to-rail-spacer"></div>
-        <button class="to-rail-btn" data-action="rail-switch" data-rail="apps" data-has-dropdown="1" title="更多應用程式與設定">${ICONS.appsRail}</button>
+        <button class="to-rail-btn" data-action="rail-switch" data-rail="apps" data-has-dropdown="1" title="${t('更多應用程式與設定')}">${ICONS.appsRail}</button>
       `);
     }
 
@@ -1727,25 +1735,25 @@
       setHtml(row, `
         <div class="to-ribbon">
           <div class="to-new-mail-group">
-            <button class="to-new-mail-btn" data-action="new-mail">${ICONS.compose}<span>新郵件</span></button>
-            <button class="to-new-mail-caret" data-action="new-mail-menu" data-has-dropdown="1" title="更多選項">${ICONS.caretDown}</button>
+            <button class="to-new-mail-btn" data-action="new-mail">${ICONS.compose}<span>${t('新郵件')}</span></button>
+            <button class="to-new-mail-caret" data-action="new-mail-menu" data-has-dropdown="1" title="${t('更多選項')}">${ICONS.caretDown}</button>
           </div>
           <div class="to-ribbon-sep"></div>
-          <button class="to-ribbon-btn" data-action="delete-selected" ${hasSel ? '' : 'disabled'} title="${this.activeFolder === 'deleted' ? '還原項目' : '刪除 / 隱藏此貼文'}">${ICONS.trash}</button>
-          <button class="to-ribbon-btn" data-action="delete-selected" ${hasSel ? '' : 'disabled'} title="封存">${ICONS.archive}</button>
-          <button class="to-ribbon-btn" data-action="mark-read-toggle" title="清理">${ICONS.sweep}</button>
+          <button class="to-ribbon-btn" data-action="delete-selected" ${hasSel ? '' : 'disabled'} title="${this.activeFolder === 'deleted' ? t('還原項目') : t('刪除 / 隱藏此貼文')}">${ICONS.trash}</button>
+          <button class="to-ribbon-btn" data-action="delete-selected" ${hasSel ? '' : 'disabled'} title="${t('封存')}">${ICONS.archive}</button>
+          <button class="to-ribbon-btn" data-action="mark-read-toggle" title="${t('清理')}">${ICONS.sweep}</button>
           <div class="to-ribbon-sep"></div>
-          <button class="to-ribbon-btn" data-action="load-replies" data-post-id="${sel?.id || ''}" ${hasSel && !this.bossMode ? '' : 'disabled'} title="展開回覆串">${ICONS.reply}</button>
-          <button class="to-ribbon-btn" data-action="repost-post" data-post-id="${sel?.id || ''}" ${hasSel && !this.bossMode ? '' : 'disabled'} title="轉寄 / 轉發">${ICONS.forward}</button>
+          <button class="to-ribbon-btn" data-action="load-replies" data-post-id="${sel?.id || ''}" ${hasSel && !this.bossMode ? '' : 'disabled'} title="${t('展開回覆串')}">${ICONS.reply}</button>
+          <button class="to-ribbon-btn" data-action="repost-post" data-post-id="${sel?.id || ''}" ${hasSel && !this.bossMode ? '' : 'disabled'} title="${t('轉寄 / 轉發')}">${ICONS.forward}</button>
           <div class="to-ribbon-sep"></div>
-          <button class="to-ribbon-btn" data-action="quick-steps" data-has-dropdown="1">${ICONS.bolt}<span>快速步驟</span>${ICONS.caretDown}</button>
+          <button class="to-ribbon-btn" data-action="quick-steps" data-has-dropdown="1">${ICONS.bolt}<span>${t('快速步驟')}</span>${ICONS.caretDown}</button>
           <div class="to-ribbon-sep"></div>
-          <button class="to-ribbon-btn" data-action="mark-read-toggle">${ICONS.markRead}<span>${hasSel ? '已讀取/未讀取' : '全部標記為已讀取'}</span></button>
-          <button class="to-ribbon-btn ${isFlagged ? 'active' : ''}" data-action="flag-selected" data-post-id="${sel?.id || ''}" ${hasSel && !this.bossMode ? '' : 'disabled'} title="標記旗標">${isFlagged ? ICONS.flagFilled : ICONS.flag}</button>
+          <button class="to-ribbon-btn" data-action="mark-read-toggle">${ICONS.markRead}<span>${hasSel ? t('已讀取/未讀取') : t('全部標記為已讀取')}</span></button>
+          <button class="to-ribbon-btn ${isFlagged ? 'active' : ''}" data-action="flag-selected" data-post-id="${sel?.id || ''}" ${hasSel && !this.bossMode ? '' : 'disabled'} title="${t('標記旗標')}">${isFlagged ? ICONS.flagFilled : ICONS.flag}</button>
           <div class="to-ribbon-sep"></div>
-          <button class="to-ribbon-btn" data-action="list-refresh" title="同步最新郵件">${ICONS.refresh}<span>同步</span></button>
+          <button class="to-ribbon-btn" data-action="list-refresh" title="${t('同步最新郵件')}">${ICONS.refresh}<span>${t('同步')}</span></button>
         </div>
-        <button class="to-copilot-orb ${this.bossMode ? 'boss-active' : ''}" data-action="boss-toggle" title="Copilot / 老闆鍵 (Esc)">
+        <button class="to-copilot-orb ${this.bossMode ? 'boss-active' : ''}" data-action="boss-toggle" title="${t('Copilot / 老闆鍵 (Esc)')}">
           ${ICONS.copilot}
         </button>
       `);
@@ -1766,7 +1774,7 @@
       const mediaCount = this.bossMode ? 142 : allActive.filter((p) => p.hasMedia || p.linkCards.length > 0).length;
       const hotCount = this.bossMode ? 18 : allActive.filter((p) => this.flaggedIds.has(p.id) || p.likeCountNum >= 100 || p.hasReplyCountNum >= 20).length;
       const delCount = this.bossMode ? 6 : this.deletedIds.size;
-      const accountLabel = escapeHtml(this.settings.accountEmail || 'work@company.com.tw');
+      const accountLabel = escapeHtml(I18N.setting('accountEmail', this.settings.accountEmail));
 
       if (this.isGmail()) {
         const onMail = this.activeRail === 'mail';
@@ -1778,64 +1786,64 @@
           </button>`;
         const folder = (id) => `data-folder="${id}"`;
         setHtml(pane, `
-          <button class="to-gm-compose" data-action="new-mail">${GM.pencil}<span>撰寫</span></button>
-          ${nav({ label: '收件匣', icon: GM.inbox, action: 'select-folder', attrs: folder('inbox'), active: onMail && this.activeFolder === 'inbox', count: unreadCount, bold: unreadCount > 0 })}
-          ${nav({ label: '已加星號', icon: GM.star, action: 'rail-switch', attrs: 'data-rail="todo"', active: this.activeRail === 'todo' })}
-          ${nav({ label: '已延後', icon: GM.clock, action: 'select-folder', attrs: folder('hot'), active: onMail && this.activeFolder === 'hot' })}
-          ${nav({ label: '寄件備份', icon: GM.send, action: 'select-folder', attrs: folder('sent'), active: onMail && this.activeFolder === 'sent' })}
-          ${nav({ label: '草稿', icon: GM.draft, action: 'new-mail', active: this.activeRail === 'compose', count: 1 })}
-          ${nav({ label: '垃圾桶', icon: GM.trash, action: 'select-folder', attrs: folder('deleted'), active: onMail && this.activeFolder === 'deleted', count: delCount })}
-          <div class="to-gm-labels-head"><span>標籤</span><button class="to-gm-iconbtn small" data-action="menu-view" data-has-dropdown="1" title="建立新標籤">${GM.plus}</button></div>
-          ${nav({ label: '01_重點追蹤', icon: GM.labelDot('#f28b82'), action: 'select-folder', attrs: folder('hot'), count: hotCount })}
-          ${nav({ label: '02_專案通知', icon: GM.labelDot('#fdcfe8'), action: 'select-folder', attrs: folder('external'), active: onMail && this.activeFolder === 'external', count: mediaCount })}
-          ${this.bossMode ? '' : nav({ label: '03_最新趨勢話題', icon: GM.labelDot('#aecbfa'), action: 'select-folder', attrs: folder('trending'), active: onMail && this.activeFolder === 'trending', count: this.sidebarTrending.length })}
-          ${this.bossMode ? '' : nav({ label: '04_追蹤建議', icon: GM.labelDot('#a8dab5'), action: 'select-folder', attrs: folder('suggested'), active: onMail && this.activeFolder === 'suggested', count: this.sidebarSuggested.length })}
-          ${this.bossMode ? '' : nav({ label: '05_即時通訊 (私訊)', icon: GM.labelDot('#f6aea9'), action: 'open-messages', active: onMail && this.activeFolder === 'messages', count: this.dmConversations.filter((c) => c.unread).length })}
+          <button class="to-gm-compose" data-action="new-mail">${GM.pencil}<span>${t('撰寫')}</span></button>
+          ${nav({ label: t('收件匣'), icon: GM.inbox, action: 'select-folder', attrs: folder('inbox'), active: onMail && this.activeFolder === 'inbox', count: unreadCount, bold: unreadCount > 0 })}
+          ${nav({ label: t('已加星號'), icon: GM.star, action: 'rail-switch', attrs: 'data-rail="todo"', active: this.activeRail === 'todo' })}
+          ${nav({ label: t('已延後'), icon: GM.clock, action: 'select-folder', attrs: folder('hot'), active: onMail && this.activeFolder === 'hot' })}
+          ${nav({ label: t('寄件備份', { ctx: 'gmail' }), icon: GM.send, action: 'select-folder', attrs: folder('sent'), active: onMail && this.activeFolder === 'sent' })}
+          ${nav({ label: t('草稿'), icon: GM.draft, action: 'new-mail', active: this.activeRail === 'compose', count: 1 })}
+          ${nav({ label: t('垃圾桶'), icon: GM.trash, action: 'select-folder', attrs: folder('deleted'), active: onMail && this.activeFolder === 'deleted', count: delCount })}
+          <div class="to-gm-labels-head"><span>${t('標籤')}</span><button class="to-gm-iconbtn small" data-action="menu-view" data-has-dropdown="1" title="${t('建立新標籤')}">${GM.plus}</button></div>
+          ${nav({ label: t('01_重點追蹤'), icon: GM.labelDot('#f28b82'), action: 'select-folder', attrs: folder('hot'), count: hotCount })}
+          ${nav({ label: t('02_專案通知'), icon: GM.labelDot('#fdcfe8'), action: 'select-folder', attrs: folder('external'), active: onMail && this.activeFolder === 'external', count: mediaCount })}
+          ${this.bossMode ? '' : nav({ label: t('03_最新趨勢話題'), icon: GM.labelDot('#aecbfa'), action: 'select-folder', attrs: folder('trending'), active: onMail && this.activeFolder === 'trending', count: this.sidebarTrending.length })}
+          ${this.bossMode ? '' : nav({ label: t('04_追蹤建議'), icon: GM.labelDot('#a8dab5'), action: 'select-folder', attrs: folder('suggested'), active: onMail && this.activeFolder === 'suggested', count: this.sidebarSuggested.length })}
+          ${this.bossMode ? '' : nav({ label: t('05_即時通訊 (私訊)'), icon: GM.labelDot('#f6aea9'), action: 'open-messages', active: onMail && this.activeFolder === 'messages', count: this.dmConversations.filter((c) => c.unread).length })}
           ${nav({ label: '99_noreply', icon: GM.labelDot('#8ab4f8'), action: 'boss-toggle', count: 5 })}
         `);
         return;
       }
 
       setHtml(pane, `
-        <div class="to-folder-section-title">${ICONS.caretDown}<span>我的最愛</span></div>
+        <div class="to-folder-section-title">${ICONS.caretDown}<span>${t('我的最愛')}</span></div>
         <button class="to-folder-item ${this.activeFolder === 'inbox' && this.activeRail === 'mail' ? 'active' : ''}" data-action="select-folder" data-folder="inbox">
           ${ICONS.inbox}
-          <span class="to-folder-name">收件匣</span>
+          <span class="to-folder-name">${t('收件匣')}</span>
           <span class="to-folder-count">${unreadCount || ''}</span>
         </button>
         <button class="to-folder-item ${this.activeFolder === 'sent' ? 'active' : ''}" data-action="select-folder" data-folder="sent">
           ${ICONS.sent}
-          <span class="to-folder-name">寄件備份</span>
+          <span class="to-folder-name">${t('寄件備份')}</span>
         </button>
         <button class="to-folder-item ${this.activeFolder === 'deleted' ? 'active' : ''}" data-action="select-folder" data-folder="deleted">
           ${ICONS.trash}
-          <span class="to-folder-name">已刪除的項目</span>
+          <span class="to-folder-name">${t('已刪除的項目')}</span>
           <span class="to-folder-count">${delCount || ''}</span>
         </button>
         <button class="to-folder-item ${this.activeFolder === 'hot' ? 'active' : ''}" data-action="select-folder" data-folder="hot">
           ${ICONS.folder}
-          <span class="to-folder-name">01_重點追蹤</span>
+          <span class="to-folder-name">${t('01_重點追蹤')}</span>
           <span class="to-folder-count">${hotCount || ''}</span>
         </button>
         <button class="to-folder-item ${this.activeFolder === 'external' ? 'active' : ''}" data-action="select-folder" data-folder="external">
           ${ICONS.folderPink}
-          <span class="to-folder-name">02_專案通知</span>
+          <span class="to-folder-name">${t('02_專案通知')}</span>
           <span class="to-folder-count">${mediaCount || ''}</span>
         </button>
         ${this.bossMode ? '' : `
         <button class="to-folder-item ${this.activeFolder === 'trending' ? 'active' : ''}" data-action="select-folder" data-folder="trending">
           ${ICONS.folder}
-          <span class="to-folder-name">03_最新趨勢話題</span>
+          <span class="to-folder-name">${t('03_最新趨勢話題')}</span>
           <span class="to-folder-count">${this.sidebarTrending.length || ''}</span>
         </button>
         <button class="to-folder-item ${this.activeFolder === 'suggested' ? 'active' : ''}" data-action="select-folder" data-folder="suggested">
           ${ICONS.folder}
-          <span class="to-folder-name">04_追蹤建議</span>
+          <span class="to-folder-name">${t('04_追蹤建議')}</span>
           <span class="to-folder-count">${this.sidebarSuggested.length || ''}</span>
         </button>
         <button class="to-folder-item ${this.activeFolder === 'messages' ? 'active' : ''}" data-action="open-messages">
           ${ICONS.inbox}
-          <span class="to-folder-name">05_即時通訊 (私訊)</span>
+          <span class="to-folder-name">${t('05_即時通訊 (私訊)')}</span>
           <span class="to-folder-count">${this.dmConversations.filter((c) => c.unread).length || ''}</span>
         </button>`}
 
@@ -1844,26 +1852,26 @@
         <div class="to-folder-section-title">${ICONS.caretDown}<span title="${accountLabel}">${accountLabel}</span></div>
         <button class="to-folder-item ${this.activeFolder === 'inbox' && this.activeRail === 'mail' ? 'active' : ''}" data-action="select-folder" data-folder="inbox">
           ${ICONS.inbox}
-          <span class="to-folder-name">收件匣</span>
+          <span class="to-folder-name">${t('收件匣')}</span>
           <span class="to-folder-count">${unreadCount || ''}</span>
         </button>
         <button class="to-folder-item ${this.activeRail === 'compose' ? 'active' : ''}" data-action="new-mail">
           ${ICONS.draft}
-          <span class="to-folder-name">草稿</span>
+          <span class="to-folder-name">${t('草稿')}</span>
           <span class="to-folder-count muted">[1]</span>
         </button>
         <button class="to-folder-item ${this.activeFolder === 'sent' ? 'active' : ''}" data-action="select-folder" data-folder="sent">
           ${ICONS.sent}
-          <span class="to-folder-name">寄件備份</span>
+          <span class="to-folder-name">${t('寄件備份')}</span>
         </button>
         <button class="to-folder-item ${this.activeFolder === 'deleted' ? 'active' : ''}" data-action="select-folder" data-folder="deleted">
           ${ICONS.trash}
-          <span class="to-folder-name">已刪除的項目</span>
+          <span class="to-folder-name">${t('已刪除的項目')}</span>
           <span class="to-folder-count">${delCount || ''}</span>
         </button>
         <button class="to-folder-item" data-action="boss-toggle">
           ${ICONS.folder}
-          <span class="to-folder-name">00_系統公告</span>
+          <span class="to-folder-name">${t('00_系統公告')}</span>
           <span class="to-folder-count muted">5</span>
         </button>
       `);
@@ -1875,32 +1883,32 @@
       if (!header || !scrollEl) return;
 
       const folderTitles = {
-        inbox: '收件匣',
-        external: '02_專案通知',
-        hot: '01_重點追蹤',
-        trending: '03_最新趨勢話題',
-        suggested: '04_追蹤建議',
-        messages: '05_即時通訊 (私訊)',
-        sent: '寄件備份',
-        deleted: '已刪除的項目'
+        inbox: t('收件匣'),
+        external: t('02_專案通知'),
+        hot: t('01_重點追蹤'),
+        trending: t('03_最新趨勢話題'),
+        suggested: t('04_追蹤建議'),
+        messages: t('05_即時通訊 (私訊)'),
+        sent: t('寄件備份'),
+        deleted: t('已刪除的項目')
       };
       const titleText =
-        this.activeRail === 'todo' ? '已標記旗標' :
-        this.activeRail === 'contacts' ? '聯絡人清單' :
+        this.activeRail === 'todo' ? t('已標記旗標') :
+        this.activeRail === 'contacts' ? t('聯絡人清單') :
         this.authorFilter ? `@${this.authorFilter}` :
         this.topicFilter ? `# ${this.topicFilter.label}` :
-        folderTitles[this.activeFolder] || '收件匣';
+        folderTitles[this.activeFolder] || t('收件匣');
 
       setHtml(header, this.isGmail() ? this.buildGmailHeaderHtml(titleText) : `
         <div class="to-list-title-wrap">
           <span class="to-list-title">${escapeHtml(titleText)}</span>
           ${ICONS.star}
-          ${this.authorFilter || this.topicFilter ? `<button class="to-outline-btn" data-action="clear-author-filter" style="height:22px;font-size:11px">全部</button>` : ''}
+          ${this.authorFilter || this.topicFilter ? `<button class="to-outline-btn" data-action="clear-author-filter" style="height:22px;font-size:11px">${t('全部')}</button>` : ''}
         </div>
         <div class="to-list-actions">
-          <button class="to-icon-btn" data-action="list-refresh" title="載入最新/更多郵件">${ICONS.refresh}</button>
-          <button class="to-icon-btn ${this.filterMode !== 'all' ? 'active' : ''}" data-action="list-filter" data-has-dropdown="1" title="篩選郵件">${ICONS.filter}</button>
-          <button class="to-icon-btn ${this.sortMode !== 'default' ? 'active' : ''}" data-action="list-sort" data-has-dropdown="1" title="排序方式">${ICONS.sort}</button>
+          <button class="to-icon-btn" data-action="list-refresh" title="${t('載入最新/更多郵件')}">${ICONS.refresh}</button>
+          <button class="to-icon-btn ${this.filterMode !== 'all' ? 'active' : ''}" data-action="list-filter" data-has-dropdown="1" title="${t('篩選郵件')}">${ICONS.filter}</button>
+          <button class="to-icon-btn ${this.sortMode !== 'default' ? 'active' : ''}" data-action="list-sort" data-has-dropdown="1" title="${t('排序方式')}">${ICONS.sort}</button>
         </div>
       `);
 
@@ -1913,10 +1921,10 @@
         if (!items.length) {
           setHtml(scrollEl, `
             <div class="to-empty-list">
-              <div>${this.dmConversations.length ? '沒有符合搜尋條件的私訊對話' : '正在同步私訊對話清單…'}</div>
+              <div>${this.dmConversations.length ? t('沒有符合搜尋條件的私訊對話') : t('正在同步私訊對話清單…')}</div>
               <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-                <button class="to-outline-btn" data-action="list-refresh">重新同步</button>
-                <button class="to-outline-btn" data-action="toggle-raw-dm">切換原版私訊檢視</button>
+                <button class="to-outline-btn" data-action="list-refresh">${t('重新同步')}</button>
+                <button class="to-outline-btn" data-action="toggle-raw-dm">${t('切換原版私訊檢視')}</button>
               </div>
             </div>
           `);
@@ -1935,7 +1943,7 @@
                     <span class="to-gm-imp">${GM.important}</span>
                   </span>
                   <span class="to-mail-sender">${escapeHtml(c.name)}</span>
-                  <span class="to-gm-snippet"><span class="to-gm-subject">即時訊息</span><span class="to-gm-preview"> - ${escapeHtml(c.preview)}</span></span>
+                  <span class="to-gm-snippet"><span class="to-gm-subject">${t('即時訊息')}</span><span class="to-gm-preview"> - ${escapeHtml(c.preview)}</span></span>
                   <span class="to-mail-badges"></span>
                   <span class="to-mail-time">${escapeHtml(c.timeLabel)}</span>
                 </div>
@@ -1952,7 +1960,7 @@
                     <span class="to-mail-sender">${escapeHtml(c.name)}</span>
                   </div>
                   <div class="to-mail-mid">
-                    <span class="to-mail-subject">Re: ${escapeHtml(c.name)} 的訊息</span>
+                    <span class="to-mail-subject">${t('Re: {name} 的訊息', { name: escapeHtml(c.name) })}</span>
                     <span class="to-mail-time">${escapeHtml(c.timeLabel)}</span>
                   </div>
                   <div class="to-mail-preview">${escapeHtml(c.preview)}</div>
@@ -1969,8 +1977,8 @@
         if (!items.length) {
           setHtml(scrollEl, `
             <div class="to-empty-list">
-              <div>${this.activeFolder === 'trending' ? '尚未同步到趨勢話題' : '尚未同步到追蹤建議'}</div>
-              <div style="margin-top:8px;font-size:12px;color:var(--to-text-muted)">請回到「收件匣」首頁並將視窗放寬，Threads 才會載入右側資訊</div>
+              <div>${this.activeFolder === 'trending' ? t('尚未同步到趨勢話題') : t('尚未同步到追蹤建議')}</div>
+              <div style="margin-top:8px;font-size:12px;color:var(--to-text-muted)">${t('請回到「收件匣」首頁並將視窗放寬，Threads 才會載入右側資訊')}</div>
             </div>
           `);
           return;
@@ -1980,7 +1988,7 @@
           const sender = it.kind === 'trending' ? it.title : it.username;
           const subject = it.kind === 'trending' ? it.summary : (it.displayName || it.username);
           const preview = it.kind === 'trending' ? '' : it.bio;
-          const meta = it.kind === 'trending' ? it.countLabel : (it.isFollowing ? '追蹤中' : it.followersLabel);
+          const meta = it.kind === 'trending' ? it.countLabel : (it.isFollowing ? t('追蹤中') : it.followersLabel);
           return {
             key: it.id,
             html: `
@@ -2018,13 +2026,13 @@
                 <div class="to-mail-content">
                   <div class="to-mail-top">
                     <span class="to-mail-sender">${escapeHtml(name)}</span>
-                    <span class="to-mail-time">${cnt} 封</span>
+                    <span class="to-mail-time">${t('{n} 封', { n: cnt })}</span>
                   </div>
                   <div class="to-mail-preview">${escapeHtml(name)}@threads.mail</div>
                 </div>
               </div>
             `).join('')
-          : `<div class="to-empty-list">尚未同步到任何聯絡人</div>`);
+          : `<div class="to-empty-list">${t('尚未同步到任何聯絡人')}</div>`);
         return;
       }
 
@@ -2032,9 +2040,9 @@
       if (!posts.length) {
         setHtml(scrollEl, `
           <div class="to-empty-list">
-            <div>${this.feedOrder.length === 0 ? '正在從伺服器同步郵件中…' : '此資料夾目前沒有符合條件的郵件'}</div>
+            <div>${this.feedOrder.length === 0 ? t('正在從伺服器同步郵件中…') : t('此資料夾目前沒有符合條件的郵件')}</div>
             <div style="margin-top:12px">
-              <button class="to-load-more-btn" data-action="load-more">重新同步 / 載入更多</button>
+              <button class="to-load-more-btn" data-action="load-more">${t('重新同步 / 載入更多')}</button>
             </div>
           </div>
         `);
@@ -2075,8 +2083,8 @@
           key: 'banner',
           html: `
           <div class="to-subpage-banner">
-            <span>目前位於單一討論串／子頁面</span>
-            <button class="to-subpage-btn" data-action="go-home-feed">返回收件匣載入全部</button>
+            <span>${t('目前位於單一討論串／子頁面')}</span>
+            <button class="to-subpage-btn" data-action="go-home-feed">${t('返回收件匣載入全部')}</button>
           </div>
         `
         });
@@ -2089,7 +2097,7 @@
           // Keyed by the first post of the group so the header node survives appends.
           blocks.push({
             key: `h:${bucketName}:${items[0].id}`,
-            html: `<div class="to-bucket-header">${ICONS.caretDown}<span>${bucketName}</span></div>`
+            html: `<div class="to-bucket-header">${ICONS.caretDown}<span>${t(bucketName)}</span></div>`
           });
         }
 
@@ -2136,10 +2144,10 @@
             <button class="to-load-more-btn" data-action="${isOffHome ? 'go-home-feed' : 'load-more'}">
               ${
                 this.loadingMore
-                  ? '正在從伺服器同步更多郵件…'
+                  ? t('正在從伺服器同步更多郵件…')
                   : isOffHome
-                    ? '返回「收件匣」載入其他郵件'
-                    : '載入更多郵件'
+                    ? t('返回「收件匣」載入其他郵件')
+                    : t('載入更多郵件')
               }
             </button>
           </div>
@@ -2167,7 +2175,7 @@
         pane.innerHTML = `
           <div class="to-reading-card">
             <div class="to-reading-subject-bar">
-              <div class="to-reading-subject">今日行事曆排程 — ${new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}</div>
+              <div class="to-reading-subject">${t('今日行事曆排程 — {date}', { date: new Date().toLocaleDateString(I18N.locale, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }) })}</div>
             </div>
             <div class="to-calendar-view">
               ${items.map((ev) => `
@@ -2196,17 +2204,17 @@
         pane.innerHTML = `
           <div class="to-reading-card">
             <div class="to-reading-subject-bar" style="display:flex;justify-content:space-between;align-items:center">
-              <div class="to-reading-subject">新郵件草稿</div>
+              <div class="to-reading-subject">${t('新郵件草稿')}</div>
               <div style="display:flex;gap:8px">
-                <button class="to-outline-btn" data-action="save-draft">儲存草稿</button>
-                <button class="to-outline-btn" data-action="discard-compose">關閉</button>
+                <button class="to-outline-btn" data-action="save-draft">${t('儲存草稿')}</button>
+                <button class="to-outline-btn" data-action="discard-compose">${t('關閉')}</button>
               </div>
             </div>
             <div class="to-compose-view">
-              <div class="to-compose-field"><label>收件者</label><input type="text" placeholder="輸入收件者信箱..." /></div>
-              <div class="to-compose-field"><label>副本</label><input type="text" placeholder="選填" /></div>
-              <div class="to-compose-field"><label>主旨</label><input type="text" placeholder="新增主旨" /></div>
-              <textarea class="to-compose-textarea" placeholder="在此輸入郵件內容或工作筆記..."></textarea>
+              <div class="to-compose-field"><label>${t('收件者')}</label><input type="text" placeholder="${t('輸入收件者信箱...')}" /></div>
+              <div class="to-compose-field"><label>${t('副本')}</label><input type="text" placeholder="${t('選填')}" /></div>
+              <div class="to-compose-field"><label>${t('主旨')}</label><input type="text" placeholder="${t('新增主旨')}" /></div>
+              <textarea class="to-compose-textarea" placeholder="${t('在此輸入郵件內容或工作筆記...')}"></textarea>
             </div>
           </div>
         `;
@@ -2216,7 +2224,7 @@
       if (this.isMessagesFolder()) {
         const activeConv = this.dmConversations.find((c) => c.id === this.dmActiveConvId) ||
           this.dmConversations.find((c) => c.active) || null;
-        const title = this.dmActiveTitle || activeConv?.name || '即時通訊 (私訊)';
+        const title = this.dmActiveTitle || activeConv?.name || t('即時通訊 (私訊)');
         const isRevealed = !this.settings.blurMedia || this.revealedMediaIds.has(`dm:${this.dmActiveConvId || 'default'}`);
         const fp = JSON.stringify({
           mode: 'dm',
@@ -2230,15 +2238,15 @@
         if (this._lastReadingFp === fp) return;
         this._lastReadingFp = fp;
 
-        const recipient = escapeHtml(this.settings.recipientName || '目前使用者');
+        const recipient = escapeHtml(I18N.setting('recipientName', this.settings.recipientName));
         const dmRevealKey = `dm:${this.dmActiveConvId || 'default'}`;
         const hasImages = this.dmMessages.some((m) => m.images?.length || m.sharedPost?.images?.length);
         const blurClass = isRevealed ? '' : `blurred ${this.settings.hoverPeek ? 'hover-peek' : ''}`;
 
         const messagesHtml = !this.dmMessages.length ? `
           <div class="to-sender-card" style="text-align:center;color:var(--to-text-muted);padding:32px 18px">
-            <div>${this.dmActiveConvId ? '尚未讀取到訊息內容（或對話尚未載入）' : '請從左側清單選擇一則私訊對話'}</div>
-            <div style="margin-top:10px;font-size:12px">若 Threads 要求輸入端對端加密 PIN 碼，請先點右上角「原版私訊」解鎖後再返回。</div>
+            <div>${this.dmActiveConvId ? t('尚未讀取到訊息內容（或對話尚未載入）') : t('請從左側清單選擇一則私訊對話')}</div>
+            <div style="margin-top:10px;font-size:12px">${t('若 Threads 要求輸入端對端加密 PIN 碼，請先點右上角「原版私訊」解鎖後再返回。')}</div>
           </div>
         ` : this.dmMessages.map((m) => `
           <div class="to-dm-msg-card ${m.isMine ? 'mine' : 'theirs'}">
@@ -2250,10 +2258,10 @@
             ${m.sharedPost ? `
               <div class="to-quoted-card" style="margin-top:6px">
                 <div class="to-quoted-meta" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                  <span>轉寄貼文${m.sharedPost.author ? ` · <strong>${escapeHtml(m.sharedPost.author)}</strong>` : ''}</span>
+                  <span>${t('轉寄貼文')}${m.sharedPost.author ? ` · <strong>${escapeHtml(m.sharedPost.author)}</strong>` : ''}</span>
                   ${m.sharedPost.url
-                    ? `<a href="${escapeHtml(m.sharedPost.url)}" target="_blank" rel="noopener noreferrer">開啟原貼文 ↗</a>`
-                    : (m.sharedPost.cardId ? `<button type="button" class="to-outline-btn" style="height:22px;font-size:11px" data-action="open-dm-shared" data-card-id="${escapeHtml(m.sharedPost.cardId)}">開啟原貼文</button>` : '')
+                    ? `<a href="${escapeHtml(m.sharedPost.url)}" target="_blank" rel="noopener noreferrer">${t('開啟原貼文 ↗')}</a>`
+                    : (m.sharedPost.cardId ? `<button type="button" class="to-outline-btn" style="height:22px;font-size:11px" data-action="open-dm-shared" data-card-id="${escapeHtml(m.sharedPost.cardId)}">${t('開啟原貼文')}</button>` : '')
                   }
                 </div>
                 ${m.sharedPost.text ? `<div class="to-dm-msg-text">${linkifyText(m.sharedPost.text)}</div>` : ''}
@@ -2263,8 +2271,8 @@
                       <div class="to-media-item ${blurClass}"
                            data-action="toggle-reveal-media"
                            data-post-id="${escapeHtml(dmRevealKey)}">
-                        ${mediaCanvas(img.src, img.alt || '圖片附件')}
-                        <span class="to-media-unavailable">圖片未載入，請切換原版私訊</span>
+                        ${mediaCanvas(img.src, img.alt || t('圖片附件'))}
+                        <span class="to-media-unavailable">${t('圖片未載入，請切換原版私訊')}</span>
                       </div>
                     `).join('')}
                   </div>
@@ -2277,8 +2285,8 @@
                   <div class="to-media-item ${blurClass}"
                        data-action="toggle-reveal-media"
                        data-post-id="${escapeHtml(dmRevealKey)}">
-                    ${mediaCanvas(img.src, img.alt || '圖片附件')}
-                    <span class="to-media-unavailable">圖片未載入，請切換原版私訊</span>
+                    ${mediaCanvas(img.src, img.alt || t('圖片附件'))}
+                    <span class="to-media-unavailable">${t('圖片未載入，請切換原版私訊')}</span>
                   </div>
                 `).join('')}
               </div>
@@ -2287,7 +2295,7 @@
         `).join('');
 
         const attachHtml = this.dmPendingFiles.length
-          ? `<span>${ICONS.clip} 已附加 ${this.dmPendingFiles.length} 個檔案：${escapeHtml(this.dmPendingFiles.join('、'))}（按「傳送」即可送出）</span>`
+          ? `<span>${ICONS.clip} ${t('已附加 {n} 個檔案：{names}（按「傳送」即可送出）', { n: this.dmPendingFiles.length, names: escapeHtml(I18N.list(this.dmPendingFiles)) })}</span>`
           : '';
 
         // Reuse existing DM card & textarea so background scrapes never interrupt IME typing.
@@ -2299,7 +2307,7 @@
           if (imgBtn) {
             imgBtn.style.display = hasImages ? '' : 'none';
             imgBtn.dataset.postId = dmRevealKey;
-            imgBtn.textContent = isRevealed ? '隱藏圖片' : '顯示圖片';
+            imgBtn.textContent = isRevealed ? t('隱藏圖片') : t('顯示圖片');
           }
           const dmScroll = existingCard.querySelector('.to-dm-scroll');
           const dmPreviews = dmScroll ? paintedMedia(dmScroll) : [];
@@ -2318,8 +2326,8 @@
           if (inp) {
             inp.disabled = !this.dmHasComposer;
             inp.placeholder = this.dmHasComposer
-              ? '回覆此郵件…（Enter 傳送、Shift+Enter 換行、Ctrl+V 貼上圖片）'
-              : '請先從左側選擇對話即可回覆…';
+              ? t('回覆此郵件…（Enter 傳送、Shift+Enter 換行、Ctrl+V 貼上圖片）')
+              : t('請先從左側選擇對話即可回覆…');
           }
           if (sendBtn) sendBtn.disabled = !this.dmHasComposer;
           if (attachBtn) attachBtn.disabled = !this.dmHasComposer;
@@ -2333,17 +2341,17 @@
             <div class="to-reading-subject-bar" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
               <div class="to-reading-subject">Re: ${escapeHtml(title)}</div>
               <div style="display:flex;gap:6px;flex-shrink:0">
-                <button id="to-dm-toggle-img-btn" class="to-outline-btn" data-action="toggle-reveal-media" data-post-id="${escapeHtml(dmRevealKey)}" style="${hasImages ? '' : 'display:none'}">${isRevealed ? '隱藏圖片' : '顯示圖片'}</button>
-                <button class="to-outline-btn" data-action="list-refresh">重新同步</button>
-                <button class="to-outline-btn" data-action="toggle-raw-dm" title="若需輸入 PIN 或傳送附件可暫時切換">原版私訊</button>
+                <button id="to-dm-toggle-img-btn" class="to-outline-btn" data-action="toggle-reveal-media" data-post-id="${escapeHtml(dmRevealKey)}" style="${hasImages ? '' : 'display:none'}">${isRevealed ? t('隱藏圖片') : t('顯示圖片')}</button>
+                <button class="to-outline-btn" data-action="list-refresh">${t('重新同步')}</button>
+                <button class="to-outline-btn" data-action="toggle-raw-dm" title="${t('若需輸入 PIN 或傳送附件可暫時切換')}">${t('原版私訊')}</button>
               </div>
             </div>
             <div class="to-reading-scroll to-dm-scroll">${messagesHtml}</div>
             <div class="to-dm-attach-bar" id="to-dm-attach-bar" style="${attachHtml ? 'display:flex' : 'display:none'}">${attachHtml}</div>
             <div class="to-dm-composer">
-              <button type="button" class="to-outline-btn to-dm-attach-btn" data-action="attach-dm" title="附加圖片或影片（也支援直接 Ctrl+V 貼上圖片）" ${this.dmHasComposer ? '' : 'disabled'}>${ICONS.clip}<span>圖片</span></button>
-              <textarea id="to-dm-reply-input" class="to-dm-reply-input" rows="2" placeholder="${this.dmHasComposer ? '回覆此郵件…（Enter 傳送、Shift+Enter 換行、Ctrl+V 貼上圖片）' : '請先從左側選擇對話即可回覆…'}" ${this.dmHasComposer ? '' : 'disabled'}>${escapeHtml(this.dmDraft)}</textarea>
-              <button type="button" class="to-outline-btn to-dm-send-btn" data-action="send-dm" ${this.dmHasComposer ? '' : 'disabled'}>傳送</button>
+              <button type="button" class="to-outline-btn to-dm-attach-btn" data-action="attach-dm" title="${t('附加圖片或影片（也支援直接 Ctrl+V 貼上圖片）')}" ${this.dmHasComposer ? '' : 'disabled'}>${ICONS.clip}<span>${t('圖片')}</span></button>
+              <textarea id="to-dm-reply-input" class="to-dm-reply-input" rows="2" placeholder="${this.dmHasComposer ? t('回覆此郵件…（Enter 傳送、Shift+Enter 換行、Ctrl+V 貼上圖片）') : t('請先從左側選擇對話即可回覆…')}" ${this.dmHasComposer ? '' : 'disabled'}>${escapeHtml(this.dmDraft)}</textarea>
+              <button type="button" class="to-outline-btn to-dm-send-btn" data-action="send-dm" ${this.dmHasComposer ? '' : 'disabled'}>${t('傳送')}</button>
             </div>
           </div>
         `;
@@ -2377,12 +2385,12 @@
             e.stopPropagation();
             const ok = window.TO_PARSER?.attachDmFiles(files);
             if (ok) {
-              this.dmPendingFiles = files.map((f, i) => f.name || `剪貼簿圖片_${i + 1}.png`);
+              this.dmPendingFiles = files.map((f, i) => f.name || t('剪貼簿圖片_{n}.png', { n: i + 1 }));
               this._lastReadingFp = '';
               this.renderReadingPane();
-              this.showToast(`已貼上 ${files.length} 張圖片，按「傳送」即可送出`);
+              this.showToast(t('已貼上 {n} 張圖片，按「傳送」即可送出', { n: files.length }));
             } else {
-              this.showToast('貼上圖片失敗，請改點左側「圖片」按鈕上傳');
+              this.showToast(t('貼上圖片失敗，請改點左側「圖片」按鈕上傳'));
             }
           });
           nextInput.addEventListener('keydown', (e) => {
@@ -2412,12 +2420,12 @@
         }
         pane.classList.remove('empty-wallpaper');
         const isTopic = item.kind === 'trending';
-        const name = isTopic ? '趨勢摘要通知' : item.username;
+        const name = isTopic ? t('趨勢摘要通知') : item.username;
         const letter = isTopic ? '#' : item.avatarLetter;
         const color = isTopic ? '#1e6091' : item.avatarColor;
-        const subject = isTopic ? item.title : `連絡人建議：${item.displayName || item.username}`;
+        const subject = isTopic ? item.title : t('連絡人建議：{name}', { name: item.displayName || item.username });
         const body = isTopic
-          ? `<p>${escapeHtml(item.summary || '（無摘要）')}</p><p style="color:var(--to-text-muted)">${escapeHtml(item.countLabel)}</p>`
+          ? `<p>${escapeHtml(item.summary || t('（無摘要）'))}</p><p style="color:var(--to-text-muted)">${escapeHtml(item.countLabel)}</p>`
           : `<p><b>${escapeHtml(item.displayName || item.username)}</b> (@${escapeHtml(item.username)})</p>
              ${item.bio ? `<p style="white-space:pre-line">${escapeHtml(item.bio)}</p>` : ''}
              ${item.followersLabel ? `<p style="color:var(--to-text-muted)">${escapeHtml(item.followersLabel)}</p>` : ''}`;
@@ -2444,8 +2452,8 @@
                 <div class="to-email-body">
                   ${body}
                   <div style="display:flex;gap:8px;margin-top:16px">
-                    <button class="to-outline-btn" data-action="side-open">${isTopic ? '載入相關郵件' : '檢視此寄件者的郵件'}</button>
-                    ${isTopic ? '' : `<button class="to-outline-btn" data-action="side-follow">${item.isFollowing ? '追蹤中 ✓' : '加入連絡人 (追蹤)'}</button>`}
+                    <button class="to-outline-btn" data-action="side-open">${isTopic ? t('載入相關郵件') : t('檢視此寄件者的郵件')}</button>
+                    ${isTopic ? '' : `<button class="to-outline-btn" data-action="side-follow">${item.isFollowing ? t('追蹤中 ✓') : t('加入連絡人 (追蹤)')}</button>`}
                   </div>
                 </div>
               </div>
@@ -2468,7 +2476,7 @@
       }
 
       const subject = this.formatSubject(post);
-      const recipient = escapeHtml(this.settings.recipientName || '目前使用者');
+      const recipient = escapeHtml(I18N.setting('recipientName', this.settings.recipientName));
 
       if (post.isBossMock) {
         const fp = `boss:${post.id}:${recipient}`;
@@ -2482,7 +2490,7 @@
             <div class="to-reading-subject-bar">
               <div class="to-reading-subject-line">
                 <span class="to-reading-subject">${escapeHtml(subject)}</span>
-                <button class="to-summary-pill" data-action="boss-toggle">${ICONS.summary}<span>摘要此電子郵件</span></button>
+                <button class="to-summary-pill" data-action="boss-toggle">${ICONS.summary}<span>${t('摘要此電子郵件')}</span></button>
               </div>
             </div>
             <div class="to-reading-scroll">
@@ -2496,7 +2504,7 @@
                         <span class="to-sender-email">&lt;${escapeHtml(post.email)}&gt;</span>
                       </div>
                       <div class="to-recipient-row">
-                        <span>收件者:</span>
+                        <span>${t('收件者:')}</span>
                         <span class="to-online-dot"></span>
                         <span>${recipient}</span>
                       </div>
@@ -2504,20 +2512,20 @@
                   </div>
                   <div class="to-sender-right">
                     <div class="to-mail-actions-row">
-                      <button class="to-action-pill" title="反應">${ICONS.smile}</button>
-                      <button class="to-action-pill" title="回覆">${ICONS.reply}</button>
-                      <button class="to-action-pill" title="轉寄">${ICONS.forward}</button>
-                      <button class="to-action-pill" data-action="close-reading" title="關閉預覽窗格">${ICONS.close}</button>
+                      <button class="to-action-pill" title="${t('反應')}">${ICONS.smile}</button>
+                      <button class="to-action-pill" title="${t('回覆')}">${ICONS.reply}</button>
+                      <button class="to-action-pill" title="${t('轉寄')}">${ICONS.forward}</button>
+                      <button class="to-action-pill" data-action="close-reading" title="${t('關閉預覽窗格')}">${ICONS.close}</button>
                     </div>
                     <div class="to-sender-date">${escapeHtml(post.fullTimeLabel)}</div>
                   </div>
                 </div>
                 ${post.blockedBanner ? `
                   <div class="to-blocked-banner">
-                    <div class="to-blocked-banner-left">${ICONS.info}<span>已封鎖影像和指令碼。</span></div>
+                    <div class="to-blocked-banner-left">${ICONS.info}<span>${t('已封鎖影像和指令碼。')}</span></div>
                     <div class="to-blocked-banner-btns">
-                      <button class="to-outline-btn">顯示內容</button>
-                      <button class="to-outline-btn">報告 ${ICONS.caretDown}</button>
+                      <button class="to-outline-btn">${t('顯示內容')}</button>
+                      <button class="to-outline-btn">${t('報告')} ${ICONS.caretDown}</button>
                     </div>
                   </div>
                 ` : ''}
@@ -2622,10 +2630,10 @@
       const showMediaBanner = post.hasMedia || postHasLinkThumbs || (isRepliesOpen && repliesHaveVisualMedia);
 
       const mediaSummaryParts = [];
-      if (post.images.length) mediaSummaryParts.push(`${post.images.length} 張圖片`);
-      if (post.videos.length) mediaSummaryParts.push(`${post.videos.length} 段影片`);
+      if (post.images.length) mediaSummaryParts.push(t('{n} 張圖片', { n: post.images.length }));
+      if (post.videos.length) mediaSummaryParts.push(t('{n} 段影片', { n: post.videos.length }));
       if (postHasLinkThumbs || (isRepliesOpen && repliesHaveVisualMedia)) {
-        mediaSummaryParts.push('外部縮圖／回覆附件');
+        mediaSummaryParts.push(t('外部縮圖／回覆附件'));
       }
 
       pane.innerHTML = `
@@ -2634,16 +2642,16 @@
             <div class="to-reading-subject-line">
               <span class="to-reading-subject">${escapeHtml(subject)}</span>
               <button class="to-summary-pill" data-action="toggle-summary" data-post-id="${escapeHtml(post.id)}">
-                ${ICONS.summary}<span>摘要此電子郵件</span>
+                ${ICONS.summary}<span>${t('摘要此電子郵件')}</span>
               </button>
             </div>
             ${isSummaryOpen ? `
               <div class="to-summary-box">
-                <span>👍 讚數：<strong>${escapeHtml(post.likeCount || '0')}</strong></span>
-                <span>💬 回覆：<strong>${escapeHtml(post.replyCount || '0')}</strong></span>
-                <span>🔁 轉發：<strong>${escapeHtml(post.repostCount || '0')}</strong></span>
-                ${post.topicTag ? `<span>🏷️ 分類：<strong>${escapeHtml(post.topicTag)}</strong></span>` : ''}
-                <a href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer">在新分頁開啟原文 ↗</a>
+                <span>${t('👍 讚數：')}<strong>${escapeHtml(post.likeCount || '0')}</strong></span>
+                <span>${t('💬 回覆：')}<strong>${escapeHtml(post.replyCount || '0')}</strong></span>
+                <span>${t('🔁 轉發：')}<strong>${escapeHtml(post.repostCount || '0')}</strong></span>
+                ${post.topicTag ? `<span>${t('🏷️ 分類：')}<strong>${escapeHtml(post.topicTag)}</strong></span>` : ''}
+                <a href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer">${t('在新分頁開啟原文 ↗')}</a>
               </div>
             ` : ''}
           </div>
@@ -2655,11 +2663,11 @@
                   <div class="to-avatar-circle" style="background:${post.avatarColor}">${escapeHtml(post.avatarLetter)}</div>
                   <div class="to-sender-meta">
                     <div class="to-sender-name-row">
-                      <button class="to-sender-name" data-action="filter-author" data-author="${escapeHtml(post.author)}" title="篩選此作者的貼文">${escapeHtml(post.author)}</button>
+                      <button class="to-sender-name" data-action="filter-author" data-author="${escapeHtml(post.author)}" title="${t('篩選此作者的貼文')}">${escapeHtml(post.author)}</button>
                       <span class="to-sender-email">&lt;${escapeHtml(post.email)}&gt;</span>
                     </div>
                     <div class="to-recipient-row">
-                      <span>收件者:</span>
+                      <span>${t('收件者:')}</span>
                       <span class="to-online-dot"></span>
                       <span>${recipient}</span>
                     </div>
@@ -2667,22 +2675,22 @@
                 </div>
                 <div class="to-sender-right">
                   <div class="to-mail-actions-row">
-                    <button class="to-action-pill ${post.isLiked ? 'liked' : ''}" data-action="like-post" data-post-id="${escapeHtml(post.id)}" title="按讚">
+                    <button class="to-action-pill ${post.isLiked ? 'liked' : ''}" data-action="like-post" data-post-id="${escapeHtml(post.id)}" title="${t('按讚')}">
                       ${ICONS.smile}${post.likeCount ? `<span>${escapeHtml(post.likeCount)}</span>` : ''}
                     </button>
-                    <button class="to-action-pill" data-action="load-replies" data-post-id="${escapeHtml(post.id)}" title="檢視回覆串">
+                    <button class="to-action-pill" data-action="load-replies" data-post-id="${escapeHtml(post.id)}" title="${t('檢視回覆串')}">
                       ${ICONS.reply}${post.replyCount ? `<span>${escapeHtml(post.replyCount)}</span>` : ''}
                     </button>
-                    <button class="to-action-pill" data-action="repost-post" data-post-id="${escapeHtml(post.id)}" title="轉發">
+                    <button class="to-action-pill" data-action="repost-post" data-post-id="${escapeHtml(post.id)}" title="${t('轉發')}">
                       ${ICONS.forward}${post.repostCount ? `<span>${escapeHtml(post.repostCount)}</span>` : ''}
                     </button>
-                    <button class="to-action-pill ${isFlagged ? 'flagged' : ''}" data-action="flag-selected" data-post-id="${escapeHtml(post.id)}" title="標記旗標">
+                    <button class="to-action-pill ${isFlagged ? 'flagged' : ''}" data-action="flag-selected" data-post-id="${escapeHtml(post.id)}" title="${t('標記旗標')}">
                       ${isFlagged ? ICONS.flagFilled : ICONS.flag}
                     </button>
-                    <button class="to-action-pill" data-action="copy-link" data-url="${escapeHtml(post.url)}" title="複製連結">
+                    <button class="to-action-pill" data-action="copy-link" data-url="${escapeHtml(post.url)}" title="${t('複製連結')}">
                       ${ICONS.external}
                     </button>
-                    <button class="to-action-pill" data-action="close-reading" title="關閉預覽窗格 (返回桌布)">
+                    <button class="to-action-pill" data-action="close-reading" title="${t('關閉預覽窗格 (返回桌布)')}">
                       ${ICONS.close}
                     </button>
                   </div>
@@ -2694,15 +2702,15 @@
                 <div class="to-blocked-banner">
                   <div class="to-blocked-banner-left">
                     ${ICONS.info}
-                    <span>${isRevealed ? `已顯示附件內容（${mediaSummaryParts.join('、')}）。` : `已封鎖影像和指令碼。（含 ${mediaSummaryParts.join('、')}，按空白鍵或點擊顯示）`}</span>
+                    <span>${isRevealed ? t('已顯示附件內容（{parts}）。', { parts: I18N.list(mediaSummaryParts) }) : t('已封鎖影像和指令碼。（含 {parts}，按空白鍵或點擊顯示）', { parts: I18N.list(mediaSummaryParts) })}</span>
                   </div>
                   <div class="to-blocked-banner-btns">
                     <button class="to-outline-btn" data-action="toggle-reveal-media" data-post-id="${escapeHtml(post.id)}">
-                      ${isRevealed ? '隱藏內容' : '顯示內容'}
+                      ${isRevealed ? t('隱藏內容') : t('顯示內容')}
                     </button>
                     ${post.images.length ? `
                       <button class="to-outline-btn" data-action="open-lightbox" data-post-id="${escapeHtml(post.id)}" data-index="0">
-                        燈箱檢視
+                        ${t('燈箱檢視')}
                       </button>
                     ` : ''}
                   </div>
@@ -2711,7 +2719,7 @@
 
               <div class="to-email-body">
                 ${post.topicTag ? `<div><span class="to-tag-pill"># ${escapeHtml(post.topicTag)}</span></div>` : ''}
-                <div class="to-email-text">${post.bodyText ? linkifyText(post.bodyText) : '<span style="color:var(--to-text-muted)">（此貼文無文字內容）</span>'}</div>
+                <div class="to-email-text">${post.bodyText ? linkifyText(post.bodyText) : `<span style="color:var(--to-text-muted)">${t('（此貼文無文字內容）')}</span>`}</div>
                 ${this.renderMediaHtml(post, isRevealed, post.id)}
                 ${this.renderQuotedHtml(post.quotedPost, isRevealed, post.id)}
                 ${this.renderLinkCardsHtml(post.linkCards, isRevealed)}
@@ -2721,13 +2729,13 @@
                     ${ICONS.reply}
                     <span>${
                       isLoadingReplies
-                        ? '正在載入回覆串…'
+                        ? t('正在載入回覆串…')
                         : isRepliesOpen && replies.length
-                          ? `收合回覆串 (${replies.length} 則)`
-                          : `檢視回覆串${post.replyCount ? ` (${escapeHtml(post.replyCount)} 則)` : ''}`
+                          ? t('收合回覆串 ({n} 則)', { n: replies.length })
+                          : (post.replyCount ? t('檢視回覆串 ({n} 則)', { n: escapeHtml(post.replyCount) }) : t('檢視回覆串'))
                     }</span>
                   </button>
-                  <a href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--to-text-muted)">開啟原文 ↗</a>
+                  <a href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--to-text-muted)">${t('開啟原文 ↗')}</a>
                 </div>
               </div>
             </div>
@@ -2765,10 +2773,10 @@
              data-action="${isRevealed ? 'open-lightbox' : 'toggle-reveal-media'}"
              data-post-id="${escapeHtml(isRevealed ? post.id : revealId)}"
              data-index="${idx}"
-             title="${isRevealed ? '點擊放大檢視 (← → 切換)' : '點擊解除模糊'}">
-          ${mediaCanvas(img.src, img.alt || `圖片附件 #${idx + 1}`)}
-          <span class="to-media-unavailable">圖片未載入，請開啟原文</span>
-          ${!isRevealed ? `<div class="to-media-badge"><span>圖片附件 #${idx + 1}（點擊顯示）</span></div>` : ''}
+             title="${isRevealed ? t('點擊放大檢視 (← → 切換)') : t('點擊解除模糊')}">
+          ${mediaCanvas(img.src, img.alt || t('圖片附件 #{n}', { n: idx + 1 }))}
+          <span class="to-media-unavailable">${t('圖片未載入，請開啟原文')}</span>
+          ${!isRevealed ? `<div class="to-media-badge"><span>${t('圖片附件 #{n}（點擊顯示）', { n: idx + 1 })}</span></div>` : ''}
         </div>
       `).join('');
 
@@ -2782,13 +2790,13 @@
             ${v.poster ? mediaCanvas(v.poster, '', 'to-live-video-poster') : ''}
             ${isRevealed ? `
               <div class="to-live-controls">
-                <button class="to-live-ctrl-btn" data-action="live-video-toggle" data-video-key="${vKey}" data-role="play-btn" title="播放 / 暫停">${ICONS.play}</button>
-                <input class="to-live-seek" type="range" min="0" max="1000" value="0" step="1" data-role="seek" aria-label="播放進度" disabled />
+                <button class="to-live-ctrl-btn" data-action="live-video-toggle" data-video-key="${vKey}" data-role="play-btn" title="${t('播放 / 暫停')}">${ICONS.play}</button>
+                <input class="to-live-seek" type="range" min="0" max="1000" value="0" step="1" data-role="seek" aria-label="${t('播放進度')}" disabled />
                 <span class="to-live-time" data-role="time">0:00</span>
-                <button class="to-live-ctrl-btn" data-action="live-video-mute" data-video-key="${vKey}" data-role="mute-btn" title="靜音 / 取消靜音">${ICONS.volumeOff}</button>
-                <button class="to-live-ctrl-btn" data-action="live-video-fullscreen" data-video-key="${vKey}" title="全螢幕">${ICONS.fullscreen}</button>
+                <button class="to-live-ctrl-btn" data-action="live-video-mute" data-video-key="${vKey}" data-role="mute-btn" title="${t('靜音 / 取消靜音')}">${ICONS.volumeOff}</button>
+                <button class="to-live-ctrl-btn" data-action="live-video-fullscreen" data-video-key="${vKey}" title="${t('全螢幕')}">${ICONS.fullscreen}</button>
               </div>
-            ` : `<div class="to-media-badge"><span>影片附件 #${idx + 1}（預設靜音）</span></div>`}
+            ` : `<div class="to-media-badge"><span>${t('影片附件 #{n}（預設靜音）', { n: idx + 1 })}</span></div>`}
           </div>
         `;
       }).join('');
@@ -2824,13 +2832,13 @@
 
       const origVideo = window.TO_PARSER?.getLiveVideo(videoKey);
       if (!origVideo) {
-        this.showToast('原始影片已不在目前頁面，請點擊「開啟原文」觀看');
+        this.showToast(t('原始影片已不在目前頁面，請點擊「開啟原文」觀看'));
         return;
       }
 
       const captureFn = origVideo.captureStream || origVideo.mozCaptureStream;
       if (typeof captureFn !== 'function') {
-        this.showToast('瀏覽器不支援串流鏡像，請點擊「開啟原文」觀看');
+        this.showToast(t('瀏覽器不支援串流鏡像，請點擊「開啟原文」觀看'));
         return;
       }
 
@@ -2861,7 +2869,7 @@
       const ok = this.bindLiveVideoSession(session, containerEl);
       if (!ok) {
         this.stopActiveLiveVideo();
-        this.showToast('此影片無法直接鏡像播放，請點擊「開啟原文」觀看');
+        this.showToast(t('此影片無法直接鏡像播放，請點擊「開啟原文」觀看'));
         return;
       }
 
@@ -2916,12 +2924,12 @@
         const isPlaying = !origVideo.paused && !origVideo.ended;
         if (playBtn) {
           playBtn.innerHTML = isPlaying ? ICONS.pause : ICONS.play;
-          playBtn.title = isPlaying ? '暫停' : '播放';
+          playBtn.title = isPlaying ? t('暫停') : t('播放');
         }
         if (muteBtn) {
           const muted = origVideo.muted || origVideo.volume === 0;
           muteBtn.innerHTML = muted ? ICONS.volumeOff : ICONS.volumeOn;
-          muteBtn.title = muted ? '取消靜音' : '靜音';
+          muteBtn.title = muted ? t('取消靜音') : t('靜音');
         }
         const dur = origVideo.duration;
         const curTime = origVideo.currentTime || 0;
@@ -3063,11 +3071,11 @@
         const timeEl = s.containerEl.querySelector('[data-role="time"]');
         if (playBtn) {
           playBtn.innerHTML = ICONS.play;
-          playBtn.title = '播放 / 暫停';
+          playBtn.title = t('播放 / 暫停');
         }
         if (muteBtn) {
           muteBtn.innerHTML = ICONS.volumeOff;
-          muteBtn.title = '靜音 / 取消靜音';
+          muteBtn.title = t('靜音 / 取消靜音');
         }
         if (seekEl) {
           seekEl.value = '0';
@@ -3103,9 +3111,9 @@
       return `
         <div class="to-quoted-card">
           <div class="to-quoted-meta">
-            轉寄自 <strong>${escapeHtml(quoted.author)}</strong> &lt;${escapeHtml(quoted.email)}&gt; · ${escapeHtml(quoted.fullTimeLabel)}
+            ${t('轉寄自')} <strong>${escapeHtml(quoted.author)}</strong> &lt;${escapeHtml(quoted.email)}&gt; · ${escapeHtml(quoted.fullTimeLabel)}
           </div>
-          <div class="to-email-text">${linkifyText(quoted.bodyText || '（引用內容）')}</div>
+          <div class="to-email-text">${linkifyText(quoted.bodyText || t('（引用內容）'))}</div>
           ${this.renderMediaHtml(quoted, isRevealed, revealTargetId)}
         </div>
       `;
@@ -3132,10 +3140,10 @@
 
     renderRepliesHtml(replies, isLoading, isRevealed, rootPostId) {
       if (isLoading && !replies.length) {
-        return `<div class="to-replies-section"><div class="to-reply-card" style="color:var(--to-text-muted)">正在從伺服器擷取郵件回覆串，請稍候…</div></div>`;
+        return `<div class="to-replies-section"><div class="to-reply-card" style="color:var(--to-text-muted)">${t('正在從伺服器擷取郵件回覆串，請稍候…')}</div></div>`;
       }
       if (!replies.length) {
-        return `<div class="to-replies-section"><div class="to-reply-card" style="color:var(--to-text-muted)">目前尚無可顯示的回覆內容。</div></div>`;
+        return `<div class="to-replies-section"><div class="to-reply-card" style="color:var(--to-text-muted)">${t('目前尚無可顯示的回覆內容。')}</div></div>`;
       }
 
       return `
@@ -3143,23 +3151,23 @@
           ${replies.map((r) => `
             <div class="to-reply-card ${r.replyDepth > 0 ? 'nested' : ''}">
               ${r.replyDepth > 0 && r.parentAuthor ? `
-                <div class="to-reply-parent-hint">↳ 回覆 @${escapeHtml(r.parentAuthor)}</div>
+                <div class="to-reply-parent-hint">↳ ${t('回覆 @{name}', { name: escapeHtml(r.parentAuthor) })}</div>
               ` : ''}
               <div class="to-reply-header">
                 <div class="to-reply-author">
                   <span class="to-reply-avatar" style="background:${r.avatarColor}">${escapeHtml(r.avatarLetter)}</span>
                   <div class="to-reply-author-meta">
                     <span class="to-sender-name" style="font-size:13px">${escapeHtml(r.author)}</span>
-                    ${r.isAuthor ? `<span class="to-author-badge">作者</span>` : ''}
+                    ${r.isAuthor ? `<span class="to-author-badge">${t('作者')}</span>` : ''}
                     <span class="to-sender-email" style="font-size:12px">&lt;${escapeHtml(r.email)}&gt;</span>
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px">
-                  <button class="to-action-pill ${r.isLiked ? 'liked' : ''}" data-action="like-post" data-post-id="${escapeHtml(r.id)}" title="按讚">
+                  <button class="to-action-pill ${r.isLiked ? 'liked' : ''}" data-action="like-post" data-post-id="${escapeHtml(r.id)}" title="${t('按讚')}">
                     ${ICONS.smile}${r.likeCount ? `<span>${escapeHtml(r.likeCount)}</span>` : ''}
                   </button>
                   ${r.replyCount ? `
-                    <button class="to-action-pill" data-action="open-reply-thread" data-reply-id="${escapeHtml(r.id)}" title="查看此留言的子回覆">
+                    <button class="to-action-pill" data-action="open-reply-thread" data-reply-id="${escapeHtml(r.id)}" title="${t('查看此留言的子回覆')}">
                       ${ICONS.reply}<span>${escapeHtml(r.replyCount)}</span>
                     </button>
                   ` : ''}
@@ -3167,14 +3175,14 @@
                 </div>
               </div>
               <div class="to-reply-body">
-                <div class="to-email-text">${linkifyText(r.bodyText || '（無文字）')}</div>
+                <div class="to-email-text">${linkifyText(r.bodyText || t('（無文字）'))}</div>
                 ${this.renderMediaHtml(r, isRevealed, rootPostId)}
                 ${this.renderQuotedHtml(r.quotedPost, isRevealed, rootPostId)}
                 ${this.renderLinkCardsHtml(r.linkCards, isRevealed)}
                 ${r.hasExpandReplies ? `
                   <div class="to-expand-sub-wrap">
                     <button class="to-expand-sub-btn" data-action="expand-sub-replies" data-reply-id="${escapeHtml(r.id)}">
-                      ↳ ${escapeHtml(r.expandRepliesLabel || '顯示回覆')}
+                      ↳ ${escapeHtml(r.expandRepliesLabel || t('顯示回覆'))}
                     </button>
                   </div>
                 ` : ''}
@@ -3182,7 +3190,7 @@
             </div>
           `).join('')}
           <div class="to-replies-footer">
-            <button class="to-load-more-btn" data-action="load-more-replies">載入更多回覆</button>
+            <button class="to-load-more-btn" data-action="load-more-replies">${t('載入更多回覆')}</button>
           </div>
         </div>
       `;
@@ -3198,13 +3206,13 @@
         slot.innerHTML = `
           <div class="to-modal-backdrop" data-action="close-modal">
             <div class="to-lightbox-wrap">
-              ${mediaCanvas(cur.src, cur.alt || '圖片附件', 'to-lightbox-img')}
-              <span class="to-media-unavailable">圖片未載入，請開啟原文</span>
+              ${mediaCanvas(cur.src, cur.alt || t('圖片附件'), 'to-lightbox-img')}
+              <span class="to-media-unavailable">${t('圖片未載入，請開啟原文')}</span>
               <div class="to-lightbox-bar">
-                ${images.length > 1 ? `<button class="to-outline-btn" data-action="lightbox-prev">← 上一張</button>` : ''}
+                ${images.length > 1 ? `<button class="to-outline-btn" data-action="lightbox-prev">${t('← 上一張')}</button>` : ''}
                 <span>${index + 1} / ${images.length}</span>
-                ${images.length > 1 ? `<button class="to-outline-btn" data-action="lightbox-next">下一張 →</button>` : ''}
-                <button class="to-outline-btn" data-action="close-modal">關閉 (Esc)</button>
+                ${images.length > 1 ? `<button class="to-outline-btn" data-action="lightbox-next">${t('下一張 →')}</button>` : ''}
+                <button class="to-outline-btn" data-action="close-modal">${t('關閉 (Esc)')}</button>
               </div>
             </div>
           </div>
@@ -3217,17 +3225,17 @@
         slot.innerHTML = `
           <div class="to-modal-backdrop" data-action="close-modal">
             <div class="to-help-dialog">
-              <h3>鍵盤快速鍵與操作說明</h3>
+              <h3>${t('鍵盤快速鍵與操作說明')}</h3>
               <div class="to-shortcut-list">
-                <div class="to-shortcut-row"><span>老闆鍵（切換為模擬工作郵件 / 返回）</span><span class="to-kbd">Esc</span></div>
-                <div class="to-shortcut-row"><span>上一封 / 下一封郵件</span><span class="to-kbd">↑ / ↓</span></div>
-                <div class="to-shortcut-row"><span>開啟或收起目前郵件的回覆串</span><span class="to-kbd">O / Enter</span></div>
-                <div class="to-shortcut-row"><span>顯示或隱藏目前郵件的圖片與影片</span><span class="to-kbd">Space</span></div>
-                <div class="to-shortcut-row"><span>燈箱內切換上下張圖片</span><span class="to-kbd">← / →</span></div>
-                <div class="to-shortcut-row"><span>全站開關 Outlook 模式</span><span class="to-kbd">Alt + Shift + O</span></div>
+                <div class="to-shortcut-row"><span>${t('老闆鍵（切換為模擬工作郵件 / 返回）')}</span><span class="to-kbd">Esc</span></div>
+                <div class="to-shortcut-row"><span>${t('上一封 / 下一封郵件')}</span><span class="to-kbd">↑ / ↓</span></div>
+                <div class="to-shortcut-row"><span>${t('開啟或收起目前郵件的回覆串')}</span><span class="to-kbd">O / Enter</span></div>
+                <div class="to-shortcut-row"><span>${t('顯示或隱藏目前郵件的圖片與影片')}</span><span class="to-kbd">Space</span></div>
+                <div class="to-shortcut-row"><span>${t('燈箱內切換上下張圖片')}</span><span class="to-kbd">← / →</span></div>
+                <div class="to-shortcut-row"><span>${t('全站開關 Outlook 模式')}</span><span class="to-kbd">Alt + Shift + O</span></div>
               </div>
               <div style="text-align:right">
-                <button class="to-outline-btn" data-action="close-modal">知道了</button>
+                <button class="to-outline-btn" data-action="close-modal">${t('知道了')}</button>
               </div>
             </div>
           </div>

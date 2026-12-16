@@ -13,88 +13,98 @@
         <img src="../icons/icon48.png" alt="Outlook" class="brand-icon" />
         <div>
           <div class="brand-title">Threads Outlook Mode</div>
-          <div class="brand-sub" id="status-text">檢查目前分頁狀態…</div>
+          <div class="brand-sub" id="status-text" data-i18n>檢查目前分頁狀態…</div>
         </div>
       </div>
-      <label class="switch" title="啟用 / 停用 Outlook 模式">
+      <label class="switch" title="啟用 / 停用 Outlook 模式" data-i18n-title>
         <input type="checkbox" id="opt-enabled" />
         <span class="slider"></span>
       </label>
     </header>
 
     <section class="action-bar">
-      <button id="btn-boss" class="primary-btn">🛡️ 一鍵老闆鍵 (Esc)</button>
+      <button id="btn-boss" class="primary-btn" data-i18n>🛡️ 一鍵老闆鍵 (Esc)</button>
     </section>
 
     <section class="card">
-      <div class="section-title">隱私與顯示設定</div>
+      <div class="section-title" data-i18n>隱私與顯示設定</div>
 
       <label class="row-toggle">
         <div>
-          <div class="row-label">預設模糊圖片與影片</div>
-          <div class="row-desc">顯示 Outlook「已封鎖影像」橫幅</div>
+          <div class="row-label" data-i18n>預設模糊圖片與影片</div>
+          <div class="row-desc" data-i18n>顯示 Outlook「已封鎖影像」橫幅</div>
         </div>
         <input type="checkbox" id="opt-blurMedia" />
       </label>
 
       <label class="row-toggle">
         <div>
-          <div class="row-label">滑鼠懸停微預覽圖片</div>
-          <div class="row-desc">游標移上模糊圖時可快速預覽</div>
+          <div class="row-label" data-i18n>滑鼠懸停微預覽圖片</div>
+          <div class="row-desc" data-i18n>游標移上模糊圖時可快速預覽</div>
         </div>
         <input type="checkbox" id="opt-hoverPeek" />
       </label>
 
       <label class="row-toggle">
         <div>
-          <div class="row-label">主旨加上 [外部郵件] 前綴</div>
-          <div class="row-desc">更貼近企業信箱列表外觀</div>
+          <div class="row-label" data-i18n>主旨加上 [外部郵件] 前綴</div>
+          <div class="row-desc" data-i18n>更貼近企業信箱列表外觀</div>
         </div>
         <input type="checkbox" id="opt-externalPrefix" />
       </label>
 
       <label class="row-toggle">
         <div>
-          <div class="row-label">偽裝分頁標題與圖示</div>
-          <div class="row-desc">將分頁改為 Outlook 圖示與標題</div>
+          <div class="row-label" data-i18n>偽裝分頁標題與圖示</div>
+          <div class="row-desc" data-i18n>將分頁改為 Outlook 圖示與標題</div>
         </div>
         <input type="checkbox" id="opt-disguiseTab" />
       </label>
     </section>
 
     <section class="card">
-      <div class="section-title">個人化偽裝資訊</div>
+      <div class="section-title" data-i18n>個人化偽裝資訊</div>
 
       <div class="field-group">
-        <label for="opt-theme">介面主題</label>
+        <label for="opt-theme" data-i18n>介面主題</label>
         <select id="opt-theme">
-          <option value="outlook">新版 Outlook（深色）</option>
-          <option value="gmail">Gmail（淺色）</option>
+          <option value="outlook" data-i18n>新版 Outlook（深色）</option>
+          <option value="gmail" data-i18n>Gmail（淺色）</option>
         </select>
       </div>
 
       <div class="field-group">
-        <label for="opt-accountEmail">左側顯示信箱帳號</label>
+        <label for="opt-language" data-i18n>介面語言</label>
+        <select id="opt-language">
+          <option value="auto" data-i18n>自動（跟隨系統）</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="opt-accountEmail" data-i18n>左側顯示信箱帳號</label>
         <input type="text" id="opt-accountEmail" placeholder="work@company.com.tw" />
       </div>
 
       <div class="field-group">
-        <label for="opt-recipientName">收件者名稱</label>
-        <input type="text" id="opt-recipientName" placeholder="目前使用者" />
+        <label for="opt-recipientName" data-i18n>收件者名稱</label>
+        <input type="text" id="opt-recipientName" placeholder="目前使用者" data-i18n-placeholder />
       </div>
 
       <div class="field-group">
-        <label for="opt-tabTitle">瀏覽器分頁標題</label>
-        <input type="text" id="opt-tabTitle" placeholder="郵件 - Outlook（Gmail 主題保留此預設值時會自動改用 Gmail 標題）" />
+        <label for="opt-tabTitle" data-i18n>瀏覽器分頁標題</label>
+        <input type="text" id="opt-tabTitle" placeholder="郵件 - Outlook（Gmail 主題保留此預設值時會自動改用 Gmail 標題）" data-i18n-placeholder />
       </div>
     </section>
 
     <footer class="popup-footer">
-      <span><kbd>Esc</kbd> 老闆鍵</span>
-      <span><kbd>↑↓</kbd> 切換郵件</span>
-      <span><kbd>Space</kbd> 顯示媒體</span>
+      <span><kbd>Esc</kbd> <span data-i18n>老闆鍵</span></span>
+      <span><kbd>↑↓</kbd> <span data-i18n>切換郵件</span></span>
+      <span><kbd>Space</kbd> <span data-i18n>顯示媒體</span></span>
     </footer>
   </div>
+  <script src="../src/i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

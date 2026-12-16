@@ -10,15 +10,17 @@
     accountEmail: 'work@company.com.tw',
     recipientName: '目前使用者',
     tabTitle: '郵件 - Outlook',
-    theme: 'outlook'
+    theme: 'outlook',
+    language: 'auto'
   };
+
+  const I18N = window.TO_I18N;
 
   const OUTLOOK_FAVICON_DATA_URI =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='5' width='20' height='22' rx='2' fill='%2328a8ea'/%3E%3Cpath d='M9 11l10 7 10-7v14a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V11z' fill='%231490df'/%3E%3Cpath d='M9 9l10 7.5L29 9' fill='none' stroke='%230c549c' stroke-width='1.5'/%3E%3Crect x='2' y='7' width='18' height='18' rx='2.5' fill='%230f6cbd'/%3E%3Ccircle cx='11' cy='16' r='4.8' fill='none' stroke='%23ffffff' stroke-width='2.6'/%3E%3C/svg%3E";
 
   const GMAIL_FAVICON_DATA_URI =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 9v15a2 2 0 0 0 2 2h4V14z' fill='%234285f4'/%3E%3Cpath d='M22 26h4a2 2 0 0 0 2-2V9l-6 5z' fill='%2334a853'/%3E%3Cpath d='M22 8v6l6-5V8a3 3 0 0 0-4.8-2.4z' fill='%23fbbc04'/%3E%3Cpath d='M10 14V8l6 4.5L22 8v6l-6 4.5z' fill='%23ea4335'/%3E%3Cpath d='M4 8v1l6 5V8L8.8 5.6A3 3 0 0 0 4 8z' fill='%23c5221f'/%3E%3C/svg%3E";
-  const OUTLOOK_DEFAULT_TITLE = '郵件 - Outlook';
 
   let settings = { ...DEFAULT_SETTINGS };
   let ui = null;
@@ -58,7 +60,8 @@
         JSON.stringify({
           enabled: Boolean(settings.enabled),
           disguiseTab: Boolean(settings.disguiseTab),
-          theme: isGmail() ? 'gmail' : 'outlook'
+          theme: isGmail() ? 'gmail' : 'outlook',
+          language: settings.language || 'auto'
         })
       );
     } catch (_) {}
@@ -73,12 +76,10 @@
   }
 
   function currentTabTitle() {
-    const custom = settings.tabTitle || OUTLOOK_DEFAULT_TITLE;
-    // Keep a user-customised title; only swap the stock Outlook one.
-    if (isGmail() && custom === OUTLOOK_DEFAULT_TITLE) {
-      return `Inbox - ${settings.accountEmail || 'work@company.com.tw'} - Gmail`;
-    }
-    return custom;
+    // Keep a user-customised title; the stock one follows the theme and language.
+    if (!I18N.isDefaultText('tabTitle', settings.tabTitle)) return settings.tabTitle;
+    if (isGmail()) return `Inbox - ${I18N.setting('accountEmail', settings.accountEmail)} - Gmail`;
+    return I18N.defaultText('tabTitle');
   }
 
   function currentFavicon() {
@@ -246,6 +247,17 @@
     settings = { ...settings, ...nextPartial };
     syncBootCache();
 
+    // A new language rebuilds the whole UI and rescrapes posts in that language.
+    if (Object.hasOwn(nextPartial, 'language') && I18N.setLanguage(settings.language) && ui) {
+      const wasActive = document.documentElement.classList.contains('to-outlook-active');
+      if (wasActive) deactivate();
+      ui = null;
+      if (wasActive && settings.enabled) {
+        activate();
+        return;
+      }
+    }
+
     if (settings.enabled) {
       if (!prevEnabled || !document.documentElement.classList.contains('to-outlook-active')) {
         activate();
@@ -331,6 +343,7 @@
 
   async function init() {
     settings = await loadSettings();
+    I18N.setLanguage(settings.language);
     syncBootCache();
     if (settings.enabled) {
       activate();

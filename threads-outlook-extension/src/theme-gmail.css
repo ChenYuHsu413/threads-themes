@@ -776,6 +776,14 @@ html.to-theme-gmail .to-reading-pane.empty-wallpaper::before {
   color: #1f1f1f;
 }
 
+html.to-theme-gmail.to-lang-en .to-reading-pane.empty-wallpaper::before {
+  content: 'No conversations selected';
+}
+
+html.to-theme-gmail.to-lang-en .to-reading-pane.empty-wallpaper::after {
+  content: '2% of 15 GB used';
+}
+
 html.to-theme-gmail .to-reading-pane.empty-wallpaper::after {
   content: '已使用 2% 的儲存空間 (共 15 GB)';
   position: absolute;

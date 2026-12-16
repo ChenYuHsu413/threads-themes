@@ -62,6 +62,7 @@ node --test scripts/userscript.test.mjs  # 建置後檢查腳本、安裝連結�
 
 | 檔案 | 職責 |
 |---|---|
+| `src/i18n.js` | 介面語言。`t("中文原文")` 以中文原文當鍵值，英文翻譯寫在同一個檔案的 `EN` 裡；預設跟隨瀏覽器（電腦）語系 |
 | `src/boot.js` | `document_start` 執行。**只能做同步的事**：從 `localStorage` 讀快取，然後幫 `<html>` 加上 class。不能等 `chrome.storage` |
 | `src/content.js` | 設定、啟用與停用、分頁偽裝、MutationObserver、同步 boot 快取 |
 | `src/threads-parser.js` | 從 Threads 的 DOM 抓資料，只回傳純資料 |
@@ -75,7 +76,7 @@ node --test scripts/userscript.test.mjs  # 建置後檢查腳本、安裝連結�
 - **Parser**：Threads 的 class 名稱常常變，請改用結構特徵判斷，例如 `[data-pressable-container]` 和 `/@user/post/ID` 連結。動態牆上的貼文一定有 `postHref`；右側欄（趨勢、追蹤建議）不能混進貼文列表。首頁開了多個欄位（例如「為你推薦」＋「已儲存」）時，每欄在自己的捲動容器裡捲動，視窗本身不會捲動：只能抓主欄位的貼文，載入更多也要捲主欄位（見 `getMainFeedColumn()`）。內文只取到動作列（讚 / 留言 / 轉發 / 分享）為止，動作列和之後的內容（數字、排序、回覆框）一律略過（見 `findActionBar()`）；新增雜訊過濾時優先用結構判斷，不要再加文字比對。
 - **新增設定**時，要同時更新三份 `DEFAULT_SETTINGS`（`background.js`、`content.js`、`popup/popup.js`）和 popup 的 UI。如果 `boot.js` 需要用到這個設定，也要寫進 `syncBootCache()`。
 - 新增檔案時，記得加進 `manifest.json`（`npm run check` 會檢查參照的檔案是否存在）。
-- UI 文字使用繁體中文。
+- **介面文字（多語系）**：新增的介面文字一律寫成繁體中文並經過 `t()`（`threads-parser.js` 裡是 `tr()`），再到 `src/i18n.js` 的 `EN` 補上英文；`npm run check` 會檢查有沒有漏翻。中文原文就是鍵值，所以中文介面不受影響。`threads-parser.js` 裡用來辨認 Threads 介面的中英文比對規則不要翻譯。
 
 ### 手動測試清單
 
@@ -86,6 +87,7 @@ node --test scripts/userscript.test.mjs  # 建置後檢查腳本、安裝連結�
 - [ ] 切換 Outlook 和 Gmail 主題，分頁標題與圖示會跟著改變
 - [ ] `Esc` 老闆鍵、開啟貼文、展開回覆串都正常
 - [ ] 關閉擴充套件之後，Threads 完全恢復原狀
+- [ ] 在 popup 切換「介面語言」為 English 和繁體中文，畫面與分頁標題都會跟著改變
 
 ## 分支與發佈流程
 
