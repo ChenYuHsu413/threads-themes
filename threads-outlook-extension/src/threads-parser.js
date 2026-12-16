@@ -9,7 +9,22 @@
 
   const liveNodeMap = new Map();
   const expandRepliesBtnMap = new Map();
+  const dmConvNodeMap = new Map();
+  const dmSharedNodeMap = new Map();
   const videoNodeMap = new Map();
+  // Decoded images Threads has already loaded. Threads unmounts posts that
+  // scroll away; the detached <img> still holds its pixels, so the reading
+  // pane can paint them without requesting the URL again.
+  const loadedImageMap = new Map();
+  const LOADED_IMAGE_LIMIT = 300;
+
+  function parseHttpUrl(value, base) {
+    try {
+      const url = new URL(value, base);
+      if (url.protocol === 'https:' || url.protocol === 'http:') return url;
+    } catch (_) {}
+    return null;
+  }
 
   function hashColor(str) {
     let h = 0;
@@ -187,7 +202,6 @@
     for (let idx = 0; idx < videoEls.length; idx++) {
       const v = videoEls[idx];
       const rawSrc = v.currentSrc || v.src || v.querySelector('source')?.src || '';
-      const isBlob = /^blob:/i.test(rawSrc);
       const vRect = v.getBoundingClientRect();
       const hasBox = vRect.width > 20 && vRect.height > 20;
       if (hasBox) videoRects.push(vRect);
@@ -196,23 +210,18 @@
       const wrapper = v.closest('[role="button"]') || v.parentElement?.parentElement || v.parentElement;
       if (wrapper && container.contains(wrapper)) {
         wrapper.querySelectorAll('img').forEach((im) => {
-          if (im.src) {
-            videoThumbSrcs.add(im.src);
-            if (!poster) poster = im.src;
+          const src = im.currentSrc || im.src;
+          if (src) {
+            videoThumbSrcs.add(src);
+            if (!poster) poster = src;
           }
         });
       }
 
-      // Threads streams videos via MSE (MediaSource) behind blob: URLs.
-      // Copying a blob: URL onto a new <video> element always fails (revoked or
-      // already attached to Threads' own <video>), producing failed blob: requests
-      // with "Provisional headers are shown". Keep a reference to the live <video>
-      // and mirror its frames via captureStream() instead.
-      const playableSrc = isBlob ? '' : rawSrc;
-      const isLiveStream = isBlob || !playableSrc;
+      // Reuse the original video for both direct sources and MSE streams.
       const videoKey = `${isNested ? 'q:' : ''}${postId}:v:${idx}`;
 
-      if (playableSrc || isBlob || poster || hasBox) {
+      if (rawSrc || poster || hasBox) {
         videoNodeMap.set(videoKey, {
           video: v,
           container,
@@ -220,10 +229,9 @@
           postId: isNested ? '' : postId
         });
         videos.push({
-          src: playableSrc,
+          src: rawSrc,
           poster,
-          videoKey,
-          isLiveStream
+          videoKey
         });
       }
     }
@@ -232,7 +240,7 @@
       .filter((img) => isOwnedBy(img, container));
 
     for (const img of imgEls) {
-      const src = img.src || '';
+      const src = img.currentSrc || img.src || '';
       if (!src || seenSrc.has(src) || videoThumbSrcs.has(src)) continue;
       if (authorAvatarSrc && src === authorAvatarSrc) continue;
 
@@ -286,7 +294,7 @@
       if (href.includes('threads.com/@') || href.includes('threads.net/@')) continue;
 
       const imgEl = a.querySelector('img');
-      let thumb = imgEl?.src || '';
+      let thumb = imgEl?.currentSrc || imgEl?.src || '';
       if (!thumb) {
         const bgNode = Array.from(a.querySelectorAll('[style*="background-image"]'))[0];
         const m = bgNode?.style?.backgroundImage?.match(/url\(["']?([^"')]+)["']?\)/);
@@ -299,35 +307,24 @@
       const isCardLike = hasPreviewImg || lines.length >= 2;
       if (!isCardLike) continue;
 
-      let displayUrl = href;
-      try {
-        const u = new URL(href);
-        if (u.hostname === 'l.threads.com' && u.searchParams.get('u')) {
-          displayUrl = u.searchParams.get('u');
-        }
-      } catch (_) {
-        // Keep original href
-      }
+      const outerUrl = parseHttpUrl(href);
+      if (!outerUrl) continue;
+      const target = outerUrl.hostname === 'l.threads.com' ? outerUrl.searchParams.get('u') : null;
+      const destination = target === null ? outerUrl : parseHttpUrl(target);
+      if (!destination) continue;
+      const displayUrl = destination.href;
 
       if (seen.has(displayUrl)) continue;
       seen.add(displayUrl);
 
-      let fallbackDomain = displayUrl;
-      try {
-        fallbackDomain = new URL(displayUrl).hostname.replace(/^www\./, '');
-      } catch (_) {
-        // Keep displayUrl
-      }
-
       const firstLooksDomain = lines[0] && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(lines[0]);
-      const domain = firstLooksDomain ? lines[0] : fallbackDomain;
       const contentLines = firstLooksDomain ? lines.slice(1) : lines;
       const title = contentLines[0] || displayUrl;
       const subtitle = contentLines.slice(1).join(' · ');
 
       cards.push({
         url: displayUrl,
-        domain,
+        domain: destination.host,
         title,
         subtitle,
         thumb
@@ -514,8 +511,15 @@
     const timeEl = timeLink?.querySelector('time') ||
       Array.from(container.querySelectorAll('time')).find((t) => isOwnedBy(t, container));
 
-    const postHref = timeLink?.getAttribute('href') || '';
-    const postMatch = postHref.match(/\/@([^/]+)\/post\/([A-Za-z0-9_-]+)/);
+    const baseOrigin = /^https?:$/i.test(location.protocol)
+      ? location.origin
+      : 'https://www.threads.com';
+    const href = timeLink?.getAttribute('href');
+    const postUrl = href ? parseHttpUrl(href, baseOrigin) : null;
+    const postMatch = postUrl?.origin === baseOrigin && !postUrl.username && !postUrl.password
+      ? postUrl.pathname.match(/^\/@([^/]+)\/post\/([A-Za-z0-9_-]+)\/?$/)
+      : null;
+    const postHref = postMatch ? href : '';
 
     const authorLink = ownedLinks.find((a) => {
       const h = a.getAttribute('href') || '';
@@ -530,12 +534,7 @@
     if (author === 'unknown' && !postMatch) return null;
 
     const postId = postMatch?.[2] || `post-${author}-${(container.innerText || '').slice(0, 32).replace(/\W+/g, '')}`;
-    const baseOrigin = /^https?:$/i.test(location.protocol)
-      ? location.origin
-      : 'https://www.threads.com';
-    const fullUrl = postHref
-      ? new URL(postHref, baseOrigin).href
-      : `${baseOrigin}/@${author}`;
+    const fullUrl = postMatch ? postUrl.href : `${baseOrigin}/@${encodeURIComponent(author)}`;
 
     const avatarImg = ownedLinks
       .filter((a) => /^\/@[^/]+\/?$/.test(a.getAttribute('href') || ''))
@@ -915,7 +914,513 @@
     return true;
   }
 
+  const DM_UI_NOISE_RE = /^(訊息|私訊|新訊息|搜尋|主要|一般|陌生訊息|要求|已讀|傳送中|傳送|回覆|更多|Messages|New message|Search|Primary|General|Requests|Seen|Sent|Sending|Send|Reply|More|Message\.\.\.|輸入訊息[….]*|發送訊息[….]*|傳送訊息[….]*)$/i;
+  const DM_TIME_LINE_RE = /^(\d{4}年\d{1,2}月\d{1,2}日.*|\d{1,2}:\d{2}|(上午|下午)\s*\d{1,2}:\d{2}|(今天|昨天|週[一二三四五六日]).*|(\d{1,2}[月/]\d{1,2}[日]?.*)|\d+\s*[smhdw分小時天週]|剛剛|Just now)$/i;
+
+  function findDmComposer() {
+    const els = Array.from(document.querySelectorAll('[role="textbox"][contenteditable="true"], [contenteditable="true"], textarea'))
+      .filter((el) => !el.closest('#to-outlook-root') && !el.closest('[hidden]'));
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.width >= 100 && r.height >= 16 && r.top > window.innerHeight * 0.45) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function scrapeDmConversations() {
+    dmConvNodeMap.clear();
+    const list = [];
+    const seen = new Set();
+
+    const linkCandidates = Array.from(document.querySelectorAll('a[href*="/messages/"], a[href*="/direct/t/"]'))
+      .filter((a) => {
+        if (a.closest('#to-outlook-root') || a.closest('[hidden]')) return false;
+        const r = a.getBoundingClientRect();
+        return r.width >= 120 && r.height >= 36 && r.height <= 160;
+      });
+
+    const roleRaw = Array.from(document.querySelectorAll('[role="listitem"], [role="row"], [role="button"], [role="link"]'))
+      .filter((el) => {
+        if (el.closest('#to-outlook-root') || el.closest('[hidden]')) return false;
+        if (el.closest('nav')) return false;
+        const href = el.getAttribute('href') || '';
+        // Skip chat-room header profile links (/@username) when inside a thread
+        if (/^\/@[^/]+\/?$/.test(href)) return false;
+        const r = el.getBoundingClientRect();
+        if (r.left < 0 || r.left > window.innerWidth * 0.65) return false;
+        if (r.width < 140 || r.width > 680 || r.height < 44 || r.height > 160) return false;
+        if (!el.querySelector('img')) return false;
+        const lines = textLinesOf(el);
+        return lines.length >= 2 && lines.length <= 6 && !DM_UI_NOISE_RE.test(lines[0]);
+      });
+    // Prefer leaf conversation rows so an outer wrapper never swallows multiple rows
+    const roleCandidates = roleRaw.filter(
+      (el) => !roleRaw.some((other) => other !== el && el.contains(other))
+    );
+
+    const items = roleCandidates.length > linkCandidates.length ? roleCandidates : linkCandidates;
+
+    items.forEach((el, idx) => {
+      const href = el.getAttribute('href') || el.querySelector('a[href*="/messages/"], a[href*="/direct/t/"]')?.getAttribute('href') || '';
+      const idMatch = href.match(/\/(?:messages\/t|messages|direct\/t)\/([^/?#]+)/);
+      const lines = textLinesOf(el).filter((l) => l !== '·' && l !== '•');
+      const name = lines[0] || `聯絡人 ${idx + 1}`;
+      if (DM_UI_NOISE_RE.test(name)) return;
+
+      const id = idMatch?.[1] || `dm-${idx}-${name.slice(0, 24).replace(/\W+/g, '')}`;
+      if (seen.has(id)) return;
+      seen.add(id);
+
+      let timeLabel = '';
+      const rest = lines.slice(1).filter((l) => {
+        if (!timeLabel && DM_TIME_LINE_RE.test(l)) {
+          timeLabel = l;
+          return false;
+        }
+        return true;
+      });
+      const preview = rest.join(' · ') || '點擊檢視私訊內容';
+      const avatarUrl = el.querySelector('img')?.src || '';
+      const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+      const firstTextEl = el.querySelector('span, div');
+      const fw = firstTextEl ? Number(getComputedStyle(firstTextEl).fontWeight) || 400 : 400;
+      const unread = aria.includes('unread') || aria.includes('未讀') || fw >= 650;
+      // Links end with "/" but the URL may not (/messages/t/<id>).
+      const hrefPath = href.split('?')[0].replace(/\/+$/, '');
+      const curPath = location.pathname.replace(/\/+$/, '');
+      const active = Boolean(
+        (hrefPath && (curPath === hrefPath || curPath.startsWith(`${hrefPath}/`))) ||
+        el.getAttribute('aria-current') === 'page' ||
+        el.getAttribute('aria-selected') === 'true'
+      );
+
+      dmConvNodeMap.set(id, el);
+      list.push({
+        id,
+        href,
+        name,
+        email: `${name.replace(/\s+/g, '.').toLowerCase()}@threads.dm`,
+        avatarLetter: (name[0] || 'D').toUpperCase(),
+        avatarColor: hashColor(name),
+        avatarUrl,
+        preview: preview.slice(0, 120),
+        timeLabel: timeLabel || '',
+        unread,
+        active
+      });
+    });
+
+    return list;
+  }
+
+  function scrapeMessagesPage() {
+    dmSharedNodeMap.clear();
+    const conversations = scrapeDmConversations();
+    const activeConv = conversations.find((c) => c.active) || null;
+    const composer = findDmComposer();
+
+    let pane = null;
+    if (composer) {
+      let cur = composer.parentElement;
+      while (cur && cur !== document.body) {
+        const r = cur.getBoundingClientRect();
+        if (r.width >= 300 && r.height >= 300) {
+          if (pane && r.width > 920) break;
+          // Stop before swallowing the conversation list (even a one-item list).
+          const hasConv = conversations.some((c) => {
+            const node = dmConvNodeMap.get(c.id);
+            return node && cur.contains(node);
+          });
+          if (hasConv) break;
+          pane = cur;
+        }
+        cur = cur.parentElement;
+      }
+    }
+
+    let activeTitle = activeConv?.name || '';
+    const messages = [];
+
+    if (pane) {
+      const paneRect = pane.getBoundingClientRect();
+      const compRect = composer ? composer.getBoundingClientRect() : { top: paneRect.bottom };
+      const headerBottom = paneRect.top + 68;
+
+      if (!activeTitle) {
+        const headerEls = Array.from(pane.querySelectorAll('h1, h2, h3, [role="heading"], a[href^="/@"], span'))
+          .filter((el) => {
+            if (el.childElementCount > 1) return false;
+            const r = el.getBoundingClientRect();
+            return r.top >= paneRect.top && r.bottom <= headerBottom + 24 && r.width > 10;
+          });
+        const found = headerEls.find((el) => {
+          const t = (el.textContent || '').trim();
+          return t && t.length <= 40 && !DM_UI_NOISE_RE.test(t);
+        });
+        if (found) activeTitle = (found.textContent || '').trim();
+      }
+
+      const explicitCardEls = Array.from(
+        pane.querySelectorAll('a[href*="/post/"], a[href*="threads.com/@"], a[href*="threads.net/@"], a[href*="instagram.com/p/"], a[href*="instagram.com/reel/"], [data-pressable-container="true"]')
+      ).filter((el) => {
+        if (composer && (el === composer || composer.contains(el) || el.contains(composer))) return false;
+        const r = el.getBoundingClientRect();
+        if (r.width < 60 || r.height < 36) return false;
+        if (r.top < headerBottom - 6 || r.bottom > compRect.top + 4) return false;
+        return true;
+      });
+      // Threads DM also renders forwarded posts as clickable [role="button"] cards
+      // (with avatar/preview image or multi-line author+body) without an <a href>.
+      const buttonCardEls = Array.from(pane.querySelectorAll('[role="button"]'))
+        .filter((el) => {
+          if (composer && (el === composer || composer.contains(el) || el.contains(composer))) return false;
+          const r = el.getBoundingClientRect();
+          if (r.width < 150 || r.height < 72 || r.width > paneRect.width * 0.92) return false;
+          if (r.top < headerBottom - 6 || r.bottom > compRect.top + 4) return false;
+          const hasMediaChild = Boolean(el.querySelector('img, video'));
+          const lines = textLinesOf(el).filter((l) => !DM_UI_NOISE_RE.test(l));
+          return hasMediaChild && lines.length >= 1;
+        });
+      const sharedCardEls = [...explicitCardEls, ...buttonCardEls];
+      // Keep outermost card per shared post so nested links/text stay grouped together
+      const sharedCards = sharedCardEls.filter(
+        (el) => !sharedCardEls.some((other) => other !== el && other.contains(el))
+      );
+
+      const isInsideSharedCard = (node) => sharedCards.some((c) => c === node || c.contains(node));
+
+      const rawItems = [];
+      const seenImgSrcs = new Set();
+
+      sharedCards.forEach((card, idx) => {
+        const r = card.getBoundingClientRect();
+        const centerX = (r.left + r.right) / 2;
+        const isMine = centerX > paneRect.left + paneRect.width * 0.52;
+        const linkEl = card.tagName === 'A'
+          ? card
+          : card.querySelector('a[href*="/post/"], a[href*="threads.com/@"], a[href*="threads.net/@"], a[href*="instagram.com/"]');
+        const rawHref = linkEl?.getAttribute('href') || '';
+        let url = rawHref;
+        try {
+          if (rawHref) url = new URL(rawHref, location.origin).href;
+        } catch (_) {}
+        const postMatch = rawHref.match(/\/@([^/]+)\/post\/([A-Za-z0-9_-]+)/);
+        const lines = textLinesOf(card).filter((l) => !DM_UI_NOISE_RE.test(l));
+        const author = postMatch?.[1] || lines[0] || '';
+        // Drop the relative time ("13小時") and the like / reply / repost counts.
+        const bodyLines = (lines[0] === author ? lines.slice(1) : lines).filter((l) =>
+          !/^[\d,.]+\s*[萬万KkMm]?$/.test(l) &&
+          !/^\d+\s*(秒|分鐘?|小時|天|週|[smhdw])$/.test(l)
+        );
+        const cardImgs = [];
+        card.querySelectorAll('img').forEach((im) => {
+          const ir = im.getBoundingClientRect();
+          if (!im.src || seenImgSrcs.has(im.src)) return;
+          if (ir.width >= 48 || ir.height >= 48) {
+            seenImgSrcs.add(im.src);
+            cardImgs.push({ src: im.src, alt: im.alt || '' });
+          }
+        });
+        card.querySelectorAll('video').forEach((v) => {
+          if (v.poster && !seenImgSrcs.has(v.poster)) {
+            seenImgSrcs.add(v.poster);
+            cardImgs.push({ src: v.poster, alt: '影片縮圖' });
+          }
+        });
+        if (!url && !bodyLines.length && !cardImgs.length) return;
+        const cardId = `dm-card-${idx}`;
+        dmSharedNodeMap.set(cardId, card);
+        rawItems.push({
+          top: r.top,
+          id: cardId,
+          text: '',
+          images: [],
+          sharedPost: {
+            cardId,
+            author,
+            url,
+            text: bodyLines.join('\n').trim(),
+            images: cardImgs
+          },
+          isMine,
+          timeLabel: ''
+        });
+      });
+
+      const rawBlocks = Array.from(pane.querySelectorAll('[role="row"], [dir="auto"]'))
+        .filter((el) => {
+          if (composer && (el === composer || composer.contains(el) || el.contains(composer))) return false;
+          if (isInsideSharedCard(el)) return false;
+          const r = el.getBoundingClientRect();
+          if (r.width < 8 || r.height < 12) return false;
+          if (r.top < headerBottom - 6 || r.bottom > compRect.top + 4) return false;
+          return true;
+        });
+
+      // Keep leaf-ish blocks without double-counting nested [dir="auto"] inside [role="row"]
+      const leafBlocks = rawBlocks.filter((el) => {
+        if (el.getAttribute('role') === 'row') {
+          return !el.querySelector('[dir="auto"]');
+        }
+        return !rawBlocks.some((other) => other !== el && el.contains(other));
+      });
+
+      const timeMarkers = [];
+      const seenMsgKeys = new Set();
+      leafBlocks.forEach((el, idx) => {
+        const text = (el.innerText || el.textContent || '').trim();
+        const imgs = Array.from(el.querySelectorAll('img'))
+          .filter((im) => {
+            const ir = im.getBoundingClientRect();
+            return im.src && !seenImgSrcs.has(im.src) && (ir.width >= 48 || ir.height >= 48);
+          })
+          .map((im) => {
+            seenImgSrcs.add(im.src);
+            return { src: im.src, alt: im.alt || '' };
+          });
+
+        if (!text && !imgs.length) return;
+        if (text && DM_UI_NOISE_RE.test(text) && !imgs.length) return;
+        const r = el.getBoundingClientRect();
+        const centerX = (r.left + r.right) / 2;
+        const paneCenterX = paneRect.left + paneRect.width / 2;
+        const isCentered = Math.abs(centerX - paneCenterX) < paneRect.width * 0.2;
+
+        if (text && DM_TIME_LINE_RE.test(text) && !imgs.length && text.length <= 28) {
+          if (isCentered && !/^\d+\s*[smhdw分小時天週]$/.test(text)) {
+            timeMarkers.push({ top: r.top, label: text });
+          }
+          return;
+        }
+        if (text === activeTitle && !imgs.length) return;
+
+        const isMine = centerX > paneRect.left + paneRect.width * 0.52;
+        const key = `${idx}:${Math.round(r.top)}:${text.slice(0, 40)}`;
+        if (seenMsgKeys.has(key)) return;
+        seenMsgKeys.add(key);
+
+        rawItems.push({
+          top: r.top,
+          id: `dm-msg-${idx}`,
+          text,
+          images: imgs,
+          sharedPost: null,
+          isMine,
+          timeLabel: ''
+        });
+      });
+
+      // Capture standalone image/video bubbles not nested inside [dir="auto"] or shared cards
+      Array.from(pane.querySelectorAll('img')).forEach((im, idx) => {
+        if (!im.src || seenImgSrcs.has(im.src)) return;
+        if (composer && composer.contains(im)) return;
+        if (isInsideSharedCard(im)) return;
+        const r = im.getBoundingClientRect();
+        if (r.width < 64 || r.height < 64) return;
+        if (r.top < headerBottom - 6 || r.bottom > compRect.top + 4) return;
+        seenImgSrcs.add(im.src);
+        const centerX = (r.left + r.right) / 2;
+        rawItems.push({
+          top: r.top,
+          id: `dm-img-${idx}`,
+          text: '',
+          images: [{ src: im.src, alt: im.alt || '' }],
+          sharedPost: null,
+          isMine: centerX > paneRect.left + paneRect.width * 0.52,
+          timeLabel: ''
+        });
+      });
+
+      rawItems.sort((a, b) => a.top - b.top);
+      timeMarkers.sort((a, b) => a.top - b.top);
+      for (const item of rawItems) {
+        let label = '';
+        for (const tm of timeMarkers) {
+          if (tm.top <= item.top + 4) label = tm.label;
+          else break;
+        }
+        messages.push({
+          id: item.id,
+          text: item.text,
+          images: item.images,
+          sharedPost: item.sharedPost,
+          isMine: item.isMine,
+          timeLabel: label
+        });
+      }
+    }
+
+    return {
+      mode: 'messages',
+      conversations,
+      activeConvId: activeConv?.id || (activeTitle ? `active:${activeTitle}` : ''),
+      activeTitle,
+      messages,
+      hasComposer: Boolean(composer)
+    };
+  }
+
+  function openDmConversation(convId, href) {
+    const el = dmConvNodeMap.get(convId);
+    if (el && document.contains(el)) {
+      el.click();
+      return true;
+    }
+    if (href && /^\/(messages|direct\/t)\//i.test(href)) {
+      const link = document.querySelector(`a[href="${CSS.escape(href)}"]`);
+      if (link && !link.closest('#to-outlook-root')) {
+        link.click();
+        return true;
+      }
+      if (/^https?:$/i.test(location.protocol)) {
+        location.href = href;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function openDmSharedCard(cardId) {
+    const el = dmSharedNodeMap.get(cardId);
+    if (el && document.contains(el)) {
+      el.click();
+      return true;
+    }
+    return false;
+  }
+
+  function findDmFileInput() {
+    const composer = findDmComposer();
+    if (!composer) return null;
+    let cur = composer.parentElement;
+    for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+      const inp = Array.from(cur.querySelectorAll('input[type="file"]'))
+        .find((el) => !el.closest('#to-outlook-root'));
+      if (inp) return inp;
+      cur = cur.parentElement;
+    }
+    const all = Array.from(document.querySelectorAll('input[type="file"]'))
+      .filter((el) => !el.closest('#to-outlook-root'));
+    return all[all.length - 1] || null;
+  }
+
+  function triggerDmFilePicker(onPicked) {
+    const nativeInput = findDmFileInput();
+    if (nativeInput) {
+      const handler = () => {
+        const names = Array.from(nativeInput.files || []).map((f) => f.name).filter(Boolean);
+        if (names.length && typeof onPicked === 'function') {
+          onPicked(names);
+        }
+      };
+      nativeInput.addEventListener('change', handler, { once: true });
+      nativeInput.click();
+      return { ok: true, mode: 'input' };
+    }
+
+    const composer = findDmComposer();
+    if (composer) {
+      const scope = composer.closest('form') || composer.parentElement?.parentElement?.parentElement || document.body;
+      const attachBtn = Array.from(scope.querySelectorAll('button, [role="button"]')).find((b) => {
+        if (b.closest('#to-outlook-root')) return false;
+        const lbl = getSvgActionLabel(b);
+        return /(photo|video|image|media|attach|圖片|相片|影片|附件|媒體)/i.test(lbl);
+      });
+      if (attachBtn) {
+        attachBtn.click();
+        return { ok: true, mode: 'button' };
+      }
+    }
+    return { ok: false };
+  }
+
+  function attachDmFiles(files) {
+    const fileList = Array.from(files || []);
+    if (!fileList.length) return false;
+    const nativeInput = findDmFileInput();
+    if (!nativeInput) return false;
+    try {
+      const dt = new DataTransfer();
+      for (const f of fileList) dt.items.add(f);
+      nativeInput.files = dt.files;
+      nativeInput.dispatchEvent(new Event('input', { bubbles: true }));
+      nativeInput.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function sendDmMessage(text, opts = {}) {
+    const clean = String(text || '').trim();
+    const allowEmpty = Boolean(opts.allowEmpty);
+    if (!clean && !allowEmpty) return false;
+    const composer = findDmComposer();
+    if (!composer) return false;
+
+    composer.focus();
+    if (clean) {
+      if (composer.tagName === 'TEXTAREA' || composer.tagName === 'INPUT') {
+        composer.value = clean;
+        composer.dispatchEvent(new Event('input', { bubbles: true }));
+      } else {
+        try {
+          const sel = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(composer);
+          sel.removeAllRanges();
+          sel.addRange(range);
+          document.execCommand('insertText', false, clean);
+        } catch (_) {
+          composer.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: 'insertText', data: clean }));
+        }
+      }
+    }
+
+    setTimeout(() => {
+      composer.focus();
+      const scope = composer.closest('form') || composer.parentElement?.parentElement?.parentElement || document.body;
+      const sendBtn = Array.from(scope.querySelectorAll('button, [role="button"]')).find((b) => {
+        if (b.closest('#to-outlook-root')) return false;
+        const lbl = getSvgActionLabel(b);
+        const txt = (b.innerText || b.textContent || '').trim();
+        return /^(Send|傳送|送出)$/i.test(lbl) || /^(Send|傳送|送出)$/i.test(txt);
+      });
+      if (sendBtn) {
+        sendBtn.click();
+      } else {
+        composer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+      }
+    }, clean ? 90 : 140);
+
+    return true;
+  }
+
+  function rememberLoadedImages() {
+    for (const img of document.images) {
+      if (!img.complete || !img.naturalWidth || img.closest('#to-outlook-root')) continue;
+      if (img.naturalWidth < 44 && img.naturalHeight < 44) continue;
+      const src = img.currentSrc || img.src;
+      if (!src || loadedImageMap.get(src) === img) continue;
+      loadedImageMap.delete(src);
+      loadedImageMap.set(src, img);
+    }
+    while (loadedImageMap.size > LOADED_IMAGE_LIMIT) {
+      loadedImageMap.delete(loadedImageMap.keys().next().value);
+    }
+  }
+
+  function getLoadedImages() {
+    return Array.from(loadedImageMap.values());
+  }
+
   function scrapePage() {
+    rememberLoadedImages();
+    if (isMessagesPage()) {
+      return scrapeMessagesPage();
+    }
     const sidebar = scrapeSidebar();
     const containers = getTopLevelContainers().filter(
       (c) => !sidebar.roots.some((r) => r.contains(c))
@@ -1042,7 +1547,7 @@
     const container = inColumns ? null : liveNodeMap.get(post.id);
     if (container && document.contains(container)) {
       const timeLink = Array.from(container.querySelectorAll('a[href*="/post/"]'))
-        .find((a) => isOwnedBy(a, container) && a.querySelector('time'));
+        .find((a) => a.href === post.url && isOwnedBy(a, container) && a.querySelector('time'));
       if (timeLink) {
         timeLink.click();
         return true;
@@ -1188,6 +1693,39 @@
     return null;
   }
 
+  function isMessagesPage() {
+    if (!/^https?:$/i.test(location.protocol)) return false;
+    return /^\/(messages|direct)(\/|$)/i.test(location.pathname);
+  }
+
+  function navigateToMessages() {
+    const links = Array.from(document.querySelectorAll('a[href^="/messages"], a[href^="/direct"]'))
+      .filter((a) => !a.closest('#to-outlook-root'));
+    const navLink = links.find((a) => a.closest('nav, [role="navigation"], header')) || links[0];
+    if (navLink) {
+      navLink.click();
+      return true;
+    }
+
+    const candidates = Array.from(document.querySelectorAll('nav a, nav button, nav [role="button"], [role="navigation"] a, [role="navigation"] button, [role="navigation"] [role="button"]'))
+      .filter((el) => !el.closest('#to-outlook-root'));
+    const dmBtn = candidates.find((el) => {
+      const txt = (el.innerText || el.textContent || '').trim();
+      const lbl = getSvgActionLabel(el);
+      return /^(Messages|Direct|訊息|私訊|聊天室)$/i.test(txt) || /^(Messages|Direct|訊息|私訊|聊天室)$/i.test(lbl);
+    });
+    if (dmBtn) {
+      dmBtn.click();
+      return true;
+    }
+
+    if (/^https?:$/i.test(location.protocol)) {
+      location.href = '/messages';
+      return true;
+    }
+    return false;
+  }
+
   window.TO_PARSER = {
     scrapePage,
     triggerAction,
@@ -1197,12 +1735,20 @@
     navigateToPostDetail,
     navigateBackToFeed,
     navigateToHomeFeed,
+    navigateToMessages,
     isOnHomeFeed,
+    isMessagesPage,
     triggerFeedScrollLoad,
     triggerNativeCreate,
     getPostDetailIdFromUrl,
     openSidebarItem,
     followSidebarSuggestion,
-    getLiveVideo
+    openDmConversation,
+    openDmSharedCard,
+    sendDmMessage,
+    triggerDmFilePicker,
+    attachDmFiles,
+    getLiveVideo,
+    getLoadedImages
   };
 })();
