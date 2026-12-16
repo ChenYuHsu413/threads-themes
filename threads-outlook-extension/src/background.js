@@ -7,7 +7,8 @@ const DEFAULT_SETTINGS = {
   accountEmail: 'work@company.com.tw',
   recipientName: '目前使用者',
   tabTitle: '郵件 - Outlook',
-  theme: 'outlook'
+  theme: 'outlook',
+  language: 'auto'
 };
 
 let settingsMigration;

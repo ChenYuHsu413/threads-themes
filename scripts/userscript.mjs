@@ -58,17 +58,19 @@ function runUserscript(css, boot, runContent) {
       if (!event.repeat) toggle();
     }, true);
 
-    GM.registerMenuCommand('切換信箱／原版 Threads', toggle);
-    GM.registerMenuCommand('切換 Outlook／Gmail', () => {
+    const t = (key, vars) => window.TO_I18N.t(key, vars);
+    GM.registerMenuCommand(t('切換信箱／原版 Threads'), toggle);
+    GM.registerMenuCommand(t('切換 Outlook／Gmail'), () => {
       content.updateOption('theme', content.getSettings().theme === 'gmail' ? 'outlook' : 'gmail');
       if (!content.getSettings().enabled) content.setEnabled(true);
     });
-    GM.registerMenuCommand('切換分頁偽裝', () => {
+    GM.registerMenuCommand(t('切換分頁偽裝'), () => {
       content.updateOption('disguiseTab', !content.getSettings().disguiseTab);
     });
     for (const [key, label] of [['accountEmail', '顯示信箱'], ['recipientName', '收件人名稱'], ['tabTitle', '分頁標題']]) {
-      GM.registerMenuCommand('設定' + label, () => {
-        const value = window.prompt(label + '（留空恢復預設值）', content.getSettings()[key] || '');
+      GM.registerMenuCommand(t('設定{label}', { label: t(label) }), () => {
+        const current = window.TO_I18N.setting(key, content.getSettings()[key]);
+        const value = window.prompt(t('{label}（留空恢復預設值）', { label: t(label) }), current);
         if (value !== null) content.updateOption(key, value.trim());
       });
     }

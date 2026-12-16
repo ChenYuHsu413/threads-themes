@@ -2,11 +2,37 @@
 //  - manifest.json parses and its version matches package.json
 //  - every file the manifest / popup references exists
 //  - every .js file passes `node --check`
+//  - every Chinese UI string sent through t() / tr() has an English translation
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { EXT_DIR, listFiles, readManifest, readPackage } from './lib.mjs';
+import { runInNewContext } from 'node:vm';
+import { EXT_DIR, ROOT, listFiles, readManifest, readPackage } from './lib.mjs';
+
+const CJK = /[\u4e00-\u9fff]/;
+
+// Loads src/i18n.js and returns the Chinese keys that have no English text.
+function missingTranslations(jsFiles) {
+  const window = {};
+  runInNewContext(readFileSync(join(EXT_DIR, 'src/i18n.js'), 'utf8'), {
+    window, navigator: { language: 'en' }, document: {}
+  });
+  const known = new Set(window.TO_I18N.keys());
+  const used = new Set();
+  const sources = [
+    ...jsFiles.map((rel) => join(EXT_DIR, rel)),
+    join(ROOT, 'scripts/userscript.mjs')
+  ];
+  for (const file of sources) {
+    const code = readFileSync(file, 'utf8');
+    for (const m of code.matchAll(/(?<![\w$.])(?:t|tr)\('((?:[^'\\]|\\.)*)'/g)) used.add(m[1]);
+  }
+  const popup = readFileSync(join(EXT_DIR, 'popup/popup.html'), 'utf8');
+  for (const m of popup.matchAll(/<[^>]*\bdata-i18n\b[^>]*>([^<]+)</g)) used.add(m[1].trim());
+  for (const m of popup.matchAll(/(?:title|placeholder)="([^"]+)"[^>]*data-i18n-(?:title|placeholder)/g)) used.add(m[1]);
+  return [...used].filter((key) => CJK.test(key) && !known.has(key));
+}
 
 export function check({ quiet = false } = {}) {
   const errors = [];
@@ -57,6 +83,8 @@ export function check({ quiet = false } = {}) {
     const res = spawnSync(process.execPath, ['--check', join(EXT_DIR, rel)], { encoding: 'utf8' });
     if (res.status !== 0) errors.push(`syntax error in ${rel}:\n${res.stderr.trim()}`);
   }
+
+  for (const key of missingTranslations(jsFiles)) errors.push(`missing English text in src/i18n.js: ${key}`);
 
   if (errors.length) {
     throw new Error(`Extension check failed:\n- ${errors.join('\n- ')}`);

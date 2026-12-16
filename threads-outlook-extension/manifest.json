@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Threads Outlook Mode",
+  "name": "__MSG_extName__",
   "version": "1.2.0",
-  "description": "將 Threads 介面偽裝成新版 Outlook 深色模式，支援圖片模糊隱私橫幅、一鍵老闆鍵 (Esc)、回覆串展開與快速開關。",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -10,7 +11,7 @@
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Threads Outlook Mode",
+    "default_title": "__MSG_extName__",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -42,6 +43,7 @@
         "src/theme-gmail.css"
       ],
       "js": [
+        "src/i18n.js",
         "src/boot.js"
       ],
       "run_at": "document_start"
@@ -67,7 +69,7 @@
       "suggested_key": {
         "default": "Alt+Shift+O"
       },
-      "description": "快速切換 Threads Outlook 偽裝模式"
+      "description": "__MSG_toggleCommand__"
     }
   }
 }

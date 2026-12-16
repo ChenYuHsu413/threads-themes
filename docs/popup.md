@@ -1,6 +1,6 @@
 # 彈出視窗（popup）說明
 
-點瀏覽器工具列上的擴充套件圖示，會打開這個彈出視窗。它是唯一的設定介面：所有選項都會存進 `chrome.storage.sync`，並且立刻套用到已開啟的 Threads 分頁。
+點瀏覽器工具列上的擴充套件圖示，會打開這個彈出視窗。它是唯一的設定介面：所有選項都會存進 `chrome.storage.local`，並且立刻套用到已開啟的 Threads 分頁。popup 本身的文字也會依「介面語言」顯示中文或英文。
 
 ![彈出視窗截圖（選擇 Gmail 主題，目前分頁不是 Threads）](images/popup-gmail-theme.png)
 
@@ -49,11 +49,12 @@
 | 欄位 | `id` / 設定鍵 | 預設 | 作用 |
 |---|---|---|---|
 | 介面主題 | `theme` | `outlook` | `outlook`＝新版 Outlook 深色；`gmail`＝Gmail 淺色。切換後立刻生效，不用重新整理 |
+| 介面語言 | `language` | `auto` | `auto`＝跟隨瀏覽器的介面語言（預設跟電腦語系相同）：中文系統顯示繁體中文，其他語言顯示英文。也可以固定選 `zh-TW` 或 `en`。切換後會重建整個介面，不用重新整理 |
 | 左側顯示信箱帳號 | `accountEmail` | `work@company.com.tw` | Outlook：顯示在左側資料夾窗格的帳號標題。Gmail：右上角頭像的字母，以及分頁標題 |
 | 收件者名稱 | `recipientName` | `目前使用者` | 閱讀窗格裡「收件者：」後面顯示的名字 |
 | 瀏覽器分頁標題 | `tabTitle` | `郵件 - Outlook` | 自訂分頁標題。**特殊規則**：如果維持預設值又選了 Gmail 主題，實際會顯示 `Inbox - <信箱帳號> - Gmail` |
 
-文字欄位輸入停止 250ms 後才儲存。清空欄位等於恢復預設值。
+文字欄位輸入停止 250ms 後才儲存。清空欄位等於恢復預設值。這三個欄位的預設值會跟著介面語言改變（英文是 `work@company.com`、`Current user`、`Mail - Outlook`），自訂過的值則維持原樣。
 
 ### 5. 頁尾
 
