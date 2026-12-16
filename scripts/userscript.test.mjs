@@ -29,19 +29,23 @@ test('the script respects disabled mode and saves settings through the manager',
     documentElement: { classList: { contains: () => false, remove() {} } },
     head: { appendChild: style => styles.push(style.textContent) },
     createElement: () => ({}),
+    querySelector: () => null,
+    querySelectorAll: () => [],
     addEventListener() {}
   };
   runInNewContext(script, {
     window, document, location: { href: 'https://www.threads.com/' },
     localStorage: { getItem: () => '{"enabled":false}', setItem() {} },
     setInterval() {},
+    setTimeout() {},
+    clearTimeout() {},
     GM: {
       getValue: async key => settings.get(key),
       setValue: async (key, value) => settings.set(key, value),
       registerMenuCommand() {}
     }
   });
-  await new Promise(resolve => setImmediate(resolve));
+  for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve));
   assert.match(styles.join(''), /#to-outlook-root/);
   assert.match(styles.join(''), /html\.to-theme-gmail/);
   assert.equal(window.TO_CONTENT.getUI(), null);

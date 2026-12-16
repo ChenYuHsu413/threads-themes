@@ -22,10 +22,10 @@ function runUserscript(css, boot, runContent) {
   }
 
   function startContent() {
-    // Only expose the two storage methods content.js uses. Never access the
-    // userscript manager's own chrome.storage or chrome.runtime.
-    const sync = {
-      async get(keys, done) {
+    // Only expose the storage and runtime methods content.js uses. Never access
+    // the userscript manager's own chrome.storage or chrome.runtime.
+    const local = {
+      async get(keys) {
         const data = {};
         try {
           await Promise.all(keys.map(async (key) => {
@@ -35,16 +35,20 @@ function runUserscript(css, boot, runContent) {
         } catch (error) {
           console.warn('Threads Themes: 無法讀取設定', error);
         }
-        done(data);
+        return data;
       },
-      set(patch) {
-        for (const [key, value] of Object.entries(patch)) {
-          GM.setValue(key, value).catch((error) => console.warn('Threads Themes: 無法儲存設定', error));
-        }
+      async set(patch) {
+        await Promise.all(Object.entries(patch).map(([key, value]) =>
+          GM.setValue(key, value).catch((error) => console.warn('Threads Themes: 無法儲存設定', error))));
       }
     };
+    // The extension's service worker moves legacy settings into local storage.
+    // The manager already keeps one store, so there is nothing to migrate.
+    const runtime = {
+      sendMessage: async () => ({ ok: true })
+    };
 
-    runContent({ storage: { sync } });
+    runContent({ storage: { local }, runtime });
     const content = window.TO_CONTENT;
     const toggle = () => content.setEnabled(!content.getSettings().enabled);
     document.addEventListener('keydown', (event) => {
