@@ -318,6 +318,9 @@
     forceRescrape() {
       scheduleScrape(30);
     },
+    getSettings() {
+      return { ...settings };
+    },
     syncMessagesView(forceRaw) {
       return syncMessagesView(forceRaw);
     },
