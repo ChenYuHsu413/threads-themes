@@ -609,6 +609,10 @@ html.to-theme-github .to-gh-row-icon.closed {
   color: #f85149;
 }
 
+html.to-theme-github .to-gh-row-icon.merged {
+  color: #ab7df8;
+}
+
 /* Unread: GitHub's blue notification dot. */
 html.to-theme-github .to-gh-row.unread::before {
   content: '';
@@ -833,6 +837,10 @@ html.to-theme-github .to-gh-badge.draft {
 
 html.to-theme-github .to-gh-badge.closed {
   background: #da3633;
+}
+
+html.to-theme-github .to-gh-badge.merged {
+  background: #8250df;
 }
 
 html.to-theme-github .to-gh-prtabs {
@@ -1150,6 +1158,103 @@ html.to-theme-github .to-gh-merge-icon {
 
 html.to-theme-github .to-gh-merge-icon.warn {
   background: #9e6a03;
+}
+
+html.to-theme-github .to-gh-merge-icon.merged {
+  background: #8250df;
+}
+
+html.to-theme-github .to-gh-merge-icon.closed {
+  background: #da3633;
+}
+
+/* Boss-key pull request description. */
+html.to-theme-github .to-gh-prbody {
+  padding: 16px;
+  background: transparent;
+  border: none;
+}
+
+html.to-theme-github .to-gh-prbody .to-mock-heading {
+  margin: 16px 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #3d444d;
+  font-size: 20px;
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-prbody .to-mock-heading:first-child {
+  margin-top: 0;
+}
+
+html.to-theme-github .to-gh-prbody ul {
+  margin: 0 0 8px;
+  padding-left: 2em;
+}
+
+html.to-theme-github .to-gh-prbody code {
+  padding: 0.2em 0.4em;
+  border-radius: 6px;
+  background: rgba(101, 108, 118, 0.2);
+  font-family: var(--to-gh-mono);
+  font-size: 85%;
+}
+
+html.to-theme-github .to-gh-tasklist {
+  list-style: none;
+  padding-left: 0.5em !important;
+}
+
+html.to-theme-github .to-gh-tasklist input {
+  margin: 0 6px 0 0;
+  vertical-align: middle;
+}
+
+/* "Create new issue" form. */
+html.to-theme-github .to-gh-issue-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 16px;
+}
+
+html.to-theme-github .to-gh-field-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+html.to-theme-github .to-gh-field-label span {
+  color: #f85149;
+}
+
+html.to-theme-github .to-gh-input {
+  width: 100%;
+  padding: 5px 12px;
+  border: 1px solid #3d444d;
+  border-radius: 6px;
+  background: #0d1117;
+  color: #e6edf3;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+html.to-theme-github .to-gh-input:focus {
+  border-color: #4493f8;
+  box-shadow: inset 0 0 0 1px #4493f8;
+}
+
+html.to-theme-github textarea.to-gh-input {
+  min-height: 220px;
+  resize: vertical;
+}
+
+html.to-theme-github .to-gh-issue-form .to-gh-merge-actions {
+  justify-content: flex-end;
+  padding: 8px 0 0;
 }
 
 html.to-theme-github .to-gh-merge-actions {

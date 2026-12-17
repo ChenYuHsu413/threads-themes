@@ -246,6 +246,7 @@
     checklist: ghStroke('<path d="M2 3.5l1.25 1.25L5.5 2.5M2 8.5l1.25 1.25L5.5 7.5M8 4h6M8 9h6M8 13.5h6"/>'),
     diff: ghStroke('<path d="M3.75 1.75h6l2.5 2.5v10h-8.5zM8 5.5v4M6 7.5h4M6 11.5h4"/>'),
     dot: ghIcon('<circle cx="8" cy="8" r="4"/>'),
+    merged: ghIcon('<path d="M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/>'),
     copilot: ghStroke('<path d="M3.5 6.5c0-2.2 1.6-3.75 4.5-3.75s4.5 1.55 4.5 3.75v1.25c1 .25 1.75 1 1.75 2v1.5c0 1-2.5 2.75-6.25 2.75S1.75 12.25 1.75 11.25v-1.5c0-1 .75-1.75 1.75-2z"/><path d="M6.25 8.5v1.5M9.75 8.5v1.5"/>')
   };
 
@@ -438,7 +439,7 @@
             <div class="to-gh-topicons to-gh-only">
               <button class="to-gh-topbtn to-gh-copilot" data-action="boss-toggle" title="Chat with Copilot (Esc)">${GH.copilot}${GH.caret}</button>
               <span class="to-gh-divider"></span>
-              <button class="to-gh-topbtn" data-action="menu-view" data-has-dropdown="1" title="Create new…">${GH.plus}${GH.caret}</button>
+              <button class="to-gh-topbtn" data-action="new-mail" title="Create new…">${GH.plus}${GH.caret}</button>
               <button class="to-gh-topbtn square" data-action="select-folder" data-folder="hot" title="Your issues">${GH.issue}</button>
               <button class="to-gh-topbtn square" data-action="select-folder" data-folder="inbox" title="Your pull requests">${GH.pr}</button>
               <button class="to-gh-topbtn square to-gh-notify" data-action="menu-help" title="You have unread notifications">${GH.inbox}</button>
@@ -835,6 +836,21 @@
       return this.settings.theme === 'github';
     }
 
+    // Boss-key content: pull requests in the GitHub theme, work mail elsewhere.
+    bossList() {
+      return (this.isGitHub() ? window.TO_FAKE_PRS : window.TO_FAKE_EMAILS) || [];
+    }
+
+    // 'open', 'closed' or 'merged'. Closing a real post moves it to the Closed (deleted) list.
+    ghState(p) {
+      if (p.isBossMock) return p.ghState || 'open';
+      return this.deletedIds.has(p.id) ? 'closed' : 'open';
+    }
+
+    ghStateIcon(state) {
+      return state === 'merged' ? GH.merged : state === 'closed' ? GH.prClosed : GH.pr;
+    }
+
     // Organisation / repository shown in the GitHub breadcrumb: the org comes
     // from the disguise account email's domain (work@company.com.tw → company).
     ghRepo() {
@@ -851,12 +867,14 @@
       const slug = String(who || 'dev').toLowerCase().replace(/[^\w-]/g, '').slice(0, 14) || 'dev';
       const topics = ['fix', 'feat', 'chore', 'refactor', 'perf', 'docs'];
       const areas = ['api', 'auth', 'checkout', 'dashboard', 'i18n', 'search', 'billing', 'infra'];
-      const kind = topics[h % topics.length];
+      const prefix = /^(\w+)(?:\(([\w-]+)\))?!?:/.exec(p.subject || p.subjectBase || '');
+      const kind = prefix ? prefix[1].toLowerCase() : topics[h % topics.length];
       const area = areas[(h >>> 4) % areas.length];
       const labels = [];
       if (p.topicTag) labels.push(p.topicTag);
-      else labels.push(kind === 'feat' ? 'enhancement' : kind === 'fix' ? 'bug' : kind);
-      if ((h >>> 8) % 3 === 0) labels.push(area);
+      else labels.push(kind === 'feat' ? 'enhancement' : kind === 'fix' ? 'bug' : kind === 'deps' ? 'dependencies' : kind);
+      if (prefix?.[2]) labels.push(prefix[2]);
+      else if ((h >>> 8) % 3 === 0) labels.push(area);
       const checks = ['success', 'success', 'success', 'pending', 'failure'][(h >>> 12) % 5];
       return {
         number: 1200 + (h % 3800),
@@ -967,7 +985,8 @@
       window.TO_CONTENT?.syncMessagesView?.();
       this.dropdown = null;
       this.renderAll();
-      this.showToast(this.bossMode ? t('已切換至工作郵件檢視 (按 Esc 返回)') : t('已返回郵件同步檢視'));
+      if (this.isGitHub()) this.showToast(this.bossMode ? 'Showing your review queue (Esc to return)' : 'Back to pull requests');
+      else this.showToast(this.bossMode ? t('已切換至工作郵件檢視 (按 Esc 返回)') : t('已返回郵件同步檢視'));
     }
 
     // Load more while the list is at (or near) its bottom. Called on scroll, after
@@ -1129,9 +1148,11 @@
 
     // GitHub pull-request list header: "N Open  M Closed" plus filter menus.
     buildGitHubHeaderHtml(titleText) {
-      const visible = this.isSideFolder() ? this.getSideItems().length : this.getVisiblePosts().length;
-      const closed = this.bossMode ? 128 : this.deletedIds.size;
       const onClosed = this.activeFolder === 'deleted' && this.activeRail === 'mail';
+      const visible = this.isSideFolder() ? this.getSideItems().length : this.getVisiblePosts().length;
+      const closed = this.bossMode
+        ? this.bossList().filter((m) => this.ghState(m) !== 'open').length
+        : this.deletedIds.size;
       const hasFilter = Boolean(this.authorFilter || this.topicFilter);
       return `
         <div class="to-gh-listhead">
@@ -1149,18 +1170,19 @@
     buildGitHubRowHtml(p, isSelected) {
       const isUnread = p.isBossMock ? Boolean(p.unread) : !this.readIds.has(p.id);
       const isFlagged = !p.isBossMock && this.flaggedIds.has(p.id);
-      const closed = !p.isBossMock && this.deletedIds.has(p.id);
+      const state = this.ghState(p);
       const meta = this.ghMeta(p);
       const replies = p.isBossMock ? String(hashString(p.id) % 9 || '') : String(p.replyCount || '');
       const author = p.isBossMock ? (p.email || p.author).split('@')[0] : p.author;
-      const status = closed ? 'Closed' : meta.draft ? 'Draft' : isFlagged ? 'Changes requested' : 'Review required';
+      const status = state === 'merged' ? 'Merged' : state === 'closed' ? 'Closed' : meta.draft ? 'Draft' : isFlagged ? 'Changes requested' : 'Review required';
+      const iconClass = state === 'open' && meta.draft ? 'draft' : state;
       return `
         <div class="to-mail-row to-gh-row ${isUnread ? 'unread' : ''} ${isSelected ? 'selected' : ''}" data-action="select-mail" data-post-id="${escapeHtml(p.id)}">
-          <span class="to-gh-row-icon ${closed ? 'closed' : meta.draft ? 'draft' : 'open'}">${closed ? GH.prClosed : GH.pr}</span>
+          <span class="to-gh-row-icon ${iconClass}">${this.ghStateIcon(state)}</span>
           <span class="to-gh-row-main">
             <span class="to-gh-row-title">
               <span class="to-mail-subject">${escapeHtml(this.formatSubject(p))}</span>
-              ${p.isBossMock ? '' : this.ghChecksIcon(meta.checks)}
+              ${state === 'open' ? this.ghChecksIcon(p.isBossMock ? 'success' : meta.checks) : ''}
               ${meta.labels.map((l) => this.ghLabelHtml(l)).join('')}
             </span>
             <span class="to-gh-row-meta">#${meta.number} opened ${escapeHtml(ghRelativeTime(p.timestamp))} by <span class="to-mail-sender">${escapeHtml(author)}</span> • ${status}</span>
@@ -1177,18 +1199,20 @@
     buildGitHubPrHeadHtml(post) {
       if (!this.isGitHub()) return '';
       const meta = this.ghMeta(post);
-      const closed = !post.isBossMock && this.deletedIds.has(post.id);
+      const ghState = this.ghState(post);
       const author = post.isBossMock ? (post.email || post.author).split('@')[0] : post.author;
       const comments = post.isBossMock ? hashString(post.id) % 9 : (post.replyCount || 0);
       const adds = 12 + (hashString(`${post.id}+`) % 640);
       const dels = hashString(`${post.id}-`) % 220;
-      const state = closed ? 'closed' : meta.draft ? 'draft' : 'open';
+      const state = ghState === 'open' && meta.draft ? 'draft' : ghState;
+      const badge = { open: 'Open', draft: 'Draft', closed: 'Closed', merged: 'Merged' }[state];
+      const verb = ghState === 'merged' ? 'merged' : 'wants to merge';
       // Boss-key mail is not a Threads post: its tabs are just for show.
       const act = (attrs) => (post.isBossMock ? '' : attrs);
       return `
         <div class="to-gh-prhead">
-          <span class="to-gh-badge ${state}">${closed ? GH.prClosed : GH.pr}<span>${closed ? 'Closed' : meta.draft ? 'Draft' : 'Open'}</span></span>
-          <span class="to-gh-prhead-text"><b>${escapeHtml(author)}</b> wants to merge ${meta.commits} commit${meta.commits === 1 ? '' : 's'} into <code>main</code> from <code>${escapeHtml(meta.branch)}</code></span>
+          <span class="to-gh-badge ${state}">${this.ghStateIcon(ghState)}<span>${badge}</span></span>
+          <span class="to-gh-prhead-text"><b>${escapeHtml(author)}</b> ${verb} ${meta.commits} commit${meta.commits === 1 ? '' : 's'} into <code>main</code> from <code>${escapeHtml(meta.branch)}</code></span>
         </div>
         <div class="to-gh-prtabs">
           <button class="to-gh-prtab active">${GH.comment}<span>Conversation</span><span class="to-gh-counter">${escapeHtml(String(comments))}</span></button>
@@ -1204,6 +1228,23 @@
     buildGitHubMergeBoxHtml(post) {
       if (!this.isGitHub()) return '';
       const meta = this.ghMeta(post);
+      const state = this.ghState(post);
+      // Real posts can be closed and reopened; that moves them to the Closed list.
+      const closeBtn = post.isBossMock
+        ? ''
+        : `<button class="to-gh-btn" data-action="delete-selected">${state === 'closed' ? 'Reopen pull request' : 'Close pull request'}</button>`;
+      if (state !== 'open') {
+        return `
+          <div class="to-gh-mergebox">
+            <div class="to-gh-merge-row">
+              <span class="to-gh-merge-icon ${state}">${this.ghStateIcon(state)}</span>
+              <div><b>${state === 'merged' ? 'Pull request successfully merged and closed' : 'Closed with unmerged commits'}</b>
+              <div class="to-gh-muted">${state === 'merged' ? 'You’re all set — the branch can be safely deleted.' : 'This pull request is closed, but its branch still has unmerged commits.'}</div></div>
+            </div>
+            ${closeBtn ? `<div class="to-gh-merge-actions">${closeBtn}</div>` : ''}
+          </div>
+        `;
+      }
       const checksText = {
         success: 'All checks have passed',
         pending: 'Some checks haven’t completed yet',
@@ -1226,6 +1267,7 @@
           <div class="to-gh-merge-actions">
             <button class="to-gh-btn primary" ${post.isBossMock ? '' : `data-action="load-replies" data-post-id="${escapeHtml(post.id)}"`}>Add your review</button>
             <button class="to-gh-btn" disabled>Merge pull request</button>
+            ${closeBtn}
           </div>
         </div>
       `;
@@ -1233,7 +1275,11 @@
 
     getVisiblePosts() {
       if (this.bossMode) {
-        const list = window.TO_FAKE_EMAILS || [];
+        let list = this.bossList();
+        if (this.isGitHub() && this.activeRail === 'mail') {
+          const wantClosed = this.activeFolder === 'deleted';
+          list = list.filter((m) => (this.ghState(m) !== 'open') === wantClosed);
+        }
         if (!this.searchQuery) return list;
         const q = this.searchQuery.toLowerCase();
         return list.filter((m) =>
@@ -1293,7 +1339,7 @@
 
     getSelectedPost() {
       if (this.bossMode) {
-        const list = window.TO_FAKE_EMAILS || [];
+        const list = this.bossList();
         return list.find((m) => m.id === this.bossSelectedId) || null;
       }
       if (!this.selectedPostId) return null;
@@ -1698,13 +1744,13 @@
         case 'delete-selected': {
           const sel = this.getSelectedPost();
           if (!sel || this.bossMode) return;
-          if (this.activeFolder === 'deleted') {
+          if (this.deletedIds.has(sel.id)) {
             this.deletedIds.delete(sel.id);
-            this.showToast(t('已還原至收件匣'));
+            this.showToast(this.isGitHub() ? 'Pull request reopened' : t('已還原至收件匣'));
           } else {
             this.deletedIds.add(sel.id);
             this.selectedPostId = null;
-            this.showToast(t('已移至「已刪除的項目」'));
+            this.showToast(this.isGitHub() ? 'Pull request closed' : t('已移至「已刪除的項目」'));
           }
           this.renderAll();
           break;
@@ -1874,7 +1920,8 @@
           this.renderReadingPane();
           break;
         case 'save-draft':
-          this.showToast(t('已將草稿儲存至「草稿」資料夾'));
+          // GitHub's "Create" only pretends: nothing leaves the page.
+          this.showToast(this.isGitHub() ? 'Issue draft saved' : t('已將草稿儲存至「草稿」資料夾'));
           break;
         case 'live-video-toggle': {
           e.stopPropagation();
@@ -2006,7 +2053,7 @@
       if (this.isGitHub()) {
         // Repository navigation: Code / Issues / Pull requests (active) / Actions …
         const open = this.bossMode
-          ? (window.TO_FAKE_EMAILS || []).length
+          ? this.bossList().filter((m) => this.ghState(m) === 'open').length
           : this.feedOrder.filter((id) => !this.deletedIds.has(id)).length;
         const tab = (icon, label, opts = {}) => `
           <button class="to-gh-tab ${opts.active ? 'active' : ''}" data-action="${opts.action || 'menu-home'}" ${opts.attrs || ''}>
@@ -2020,7 +2067,7 @@
             ${tab(GH.discussion, 'Discussions', { action: 'open-messages' })}
             ${tab(GH.play, 'Actions', { action: 'list-refresh' })}
             ${tab(GH.table, 'Projects', { action: 'rail-switch', attrs: 'data-rail="calendar"', count: 3 })}
-            ${tab(GH.book, 'Wiki', { action: 'new-mail' })}
+            ${tab(GH.book, 'Wiki', { action: 'menu-help' })}
             ${tab(GH.shield, 'Security', { action: 'boss-toggle' })}
             ${tab(GH.graph, 'Insights', { action: 'select-folder', attrs: 'data-folder="trending"' })}
             ${tab(GH.gear, 'Settings', { action: 'menu-view', attrs: 'data-has-dropdown="1"' })}
@@ -2066,7 +2113,7 @@
         .filter((p) => p && !this.deletedIds.has(p.id));
 
       const unreadCount = this.bossMode
-        ? (window.TO_FAKE_EMAILS || []).filter((m) => m.unread).length
+        ? this.bossList().filter((m) => m.unread).length
         : allActive.filter((p) => !this.readIds.has(p.id)).length;
       const mediaCount = this.bossMode ? 142 : allActive.filter((p) => p.hasMedia || p.linkCards.length > 0).length;
       const hotCount = this.bossMode ? 18 : allActive.filter((p) => this.flaggedIds.has(p.id) || p.likeCountNum >= 100 || p.hasReplyCountNum >= 20).length;
@@ -2371,9 +2418,11 @@
       if (!posts.length) {
         setHtml(scrollEl, `
           <div class="to-empty-list">
-            <div>${this.feedOrder.length === 0 ? t('正在從伺服器同步郵件中…') : t('此資料夾目前沒有符合條件的郵件')}</div>
+            <div>${this.isGitHub()
+              ? (this.feedOrder.length === 0 ? 'Loading pull requests…' : 'No results matched your search.')
+              : (this.feedOrder.length === 0 ? t('正在從伺服器同步郵件中…') : t('此資料夾目前沒有符合條件的郵件'))}</div>
             <div style="margin-top:12px">
-              <button class="to-load-more-btn" data-action="load-more">${t('重新同步 / 載入更多')}</button>
+              <button class="to-load-more-btn" data-action="load-more">${this.isGitHub() ? 'Reload' : t('重新同步 / 載入更多')}</button>
             </div>
           </div>
         `);
@@ -2479,11 +2528,13 @@
           <div class="to-list-footer">
             <button class="to-load-more-btn" data-action="${isOffHome ? 'go-home-feed' : 'load-more'}">
               ${
-                this.loadingMore
-                  ? t('正在從伺服器同步更多郵件…')
-                  : isOffHome
-                    ? t('返回「收件匣」載入其他郵件')
-                    : t('載入更多郵件')
+                this.isGitHub()
+                  ? (this.loadingMore ? 'Loading…' : isOffHome ? 'Back to all pull requests' : 'Load more pull requests')
+                  : this.loadingMore
+                    ? t('正在從伺服器同步更多郵件…')
+                    : isOffHome
+                      ? t('返回「收件匣」載入其他郵件')
+                      : t('載入更多郵件')
               }
             </button>
           </div>
@@ -2537,6 +2588,28 @@
         this._invalidateReadingLayers();
         this.stopActiveLiveVideo();
         pane.classList.remove('empty-wallpaper');
+        if (this.isGitHub()) {
+          // GitHub: a "new issue" form instead of a mail draft. Nothing is sent anywhere.
+          pane.innerHTML = `
+            <div class="to-reading-card">
+              <div class="to-reading-subject-bar">
+                <div class="to-reading-subject">Create new issue</div>
+                <div class="to-gh-prhead"><span class="to-gh-prhead-text">in <b>${escapeHtml(this.ghRepo().full)}</b></span></div>
+              </div>
+              <div class="to-compose-view to-gh-issue-form">
+                <label class="to-gh-field-label">Add a title <span>*</span></label>
+                <input class="to-gh-input" type="text" placeholder="Title" />
+                <label class="to-gh-field-label">Add a description</label>
+                <textarea class="to-compose-textarea to-gh-input" placeholder="Type your description here…"></textarea>
+                <div class="to-gh-merge-actions">
+                  <button class="to-gh-btn" data-action="discard-compose">Cancel</button>
+                  <button class="to-gh-btn primary" data-action="save-draft">Create</button>
+                </div>
+              </div>
+            </div>
+          `;
+          return;
+        }
         pane.innerHTML = `
           <div class="to-reading-card">
             <div class="to-reading-subject-bar" style="display:flex;justify-content:space-between;align-items:center">
