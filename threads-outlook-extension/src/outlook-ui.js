@@ -1473,8 +1473,8 @@
         }
         case 'menu-file':
           this.openDropdown(el, [
-            { label: t('重新同步貼文清單'), onClick: () => { window.TO_CONTENT?.forceRescrape(); this.showToast(t('已同步最新郵件')); } },
-            { label: t('載入更多貼文'), onClick: () => this.requestMoreFeedPosts() },
+            { label: this.isGitHub() ? 'Sync pull requests' : t('重新同步貼文清單'), onClick: () => { window.TO_CONTENT?.forceRescrape(); this.showToast(this.isGitHub() ? 'Synced' : t('已同步最新郵件')); } },
+            { label: this.isGitHub() ? 'Load more pull requests' : t('載入更多貼文'), onClick: () => this.requestMoreFeedPosts() },
             { label: t('切換至原版 Threads 介面'), onClick: () => window.TO_CONTENT?.setEnabled(false) }
           ]);
           break;
@@ -2463,8 +2463,8 @@
           key: 'banner',
           html: `
           <div class="to-subpage-banner">
-            <span>${t('目前位於單一討論串／子頁面')}</span>
-            <button class="to-subpage-btn" data-action="go-home-feed">${t('返回收件匣載入全部')}</button>
+            <span>${this.isGitHub() ? 'You are viewing a single pull request' : t('目前位於單一討論串／子頁面')}</span>
+            <button class="to-subpage-btn" data-action="go-home-feed">${this.isGitHub() ? 'View all pull requests' : t('返回收件匣載入全部')}</button>
           </div>
         `
         });
